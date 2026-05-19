@@ -1,0 +1,48 @@
+#card-front, #card-back {
+  width: 53.98mm; 
+  height: 85.60mm; 
+  position: relative; 
+  overflow: hidden;     
+  box-sizing: border-box; 
+}
+
+.middle-section {
+    display: flex;         /* Activates flex tracking */
+    flex-direction: row;   /* Places elements horizontally side-by-side */
+    justify-content: space-between; /* Pushes the ID number box left and the photo box right */
+    align-items: center;   /* Centers them perfectly along their horizontal axis */
+    margin-top: 4mm;
+}
+
+.photo-box {
+    width: 24mm;          /* Exact layout allocation for photo */
+    height: 24mm;
+    border: 1px solid #000;
+    overflow: hidden;     /* Clips any image portion that overflows the box bounds */
+}
+
+.photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;   
+}
+
+.signature-block {
+    margin-top: auto;    /* Automatically consumes all available vertical space above it, pushing this block down */
+    text-align: center;
+}
+
+@media screen {
+  #card-front, #card-back {
+    transform: scale(3.5); 
+    transform-origin: top left;
+  }
+}
+
+* {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@page {
+  margin: 0; 
+}

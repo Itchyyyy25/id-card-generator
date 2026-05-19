@@ -7,6 +7,66 @@
     <link rel="stylesheet" href="css/card.css">
 </head>
 <body>
-    
+    <div id="card-front">
+        <div class= "card-header">
+            <img data-src="tenant.assets.header_logo_url" src="assets/images/header_logo.png">
+        </div>
+
+        <div class="card-middle">
+            <div class="photo-box">
+                <img data-src="employee.photo_url" src="assets/images/placeholder.png">
+            </div>
+
+            <div class="emp-no-box">
+                <span>Employee No.</span>
+                <p data-field="employee.id_number">11916816</p>
+            </div>
+
+            <div class ="company-logo-box"> 
+                <img data-src="tenant.assets.logo_url" src="assets/images/logo.png">
+            </div>
+        </div>
+            
+        <div class="card-info">
+            <div class="emp-ful-name">
+                <p data-field="employee.full_name">
+                    ISIDRO A. UDANI JR.
+                </p>
+                <p>
+                    Name:
+                </p>
+            </div>
+
+            <div class="emp-pos">
+                <p data-field="employee.position">
+                    JANITOR
+                </p>
+                <p>
+                    Position:
+                </p>
+            </div>
+
+        </div>
+
+    <div id="card-back">
+        <p data-field="employee.address">
+        BLOCK 3 LOT 9
+        </p>
+        <p data-field="employee.emergency_contact.name">
+        JAYSON AUSTRIA
+        </p>
+        <p data-field="employee.emergency_contact.number">
+        09123456789
+        </p>
+        <p data-field="tenant.signatory.name">
+        RODULFO M. MALACA
+        </p>    
+        <p data-field="tenant.signatory.title">
+            Autorized Signatory
+        </p>
+         <img data-src="tenant.signature" src="assets/images/signature.png">
+       
+
+    </div>
 </body>
 </html>
