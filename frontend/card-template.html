@@ -49,23 +49,51 @@
         </div>
 
     <div id="card-back">
-        <p data-field="employee.address">
-        BLOCK 3 LOT 9
-        </p>
-        <p data-field="employee.emergency_contact.name">
-        JAYSON AUSTRIA
-        </p>
-        <p data-field="employee.emergency_contact.number">
-        09123456789
-        </p>
-        <p data-field="tenant.signatory.name">
-        RODULFO M. MALACA
-        </p>    
+        <div class ="address-section">
+            <P>
+                Home Address:
+            </P>
+            <p data-field="employee.address">
+                BLOCK 3 LOT 9
+            </p>
+        </div>
+
+        <div class="emergency-section">
+            <p>
+                In Case of Emergency, Please Notify:
+            </p>
+                <p>
+                    Name:
+                </p>
+            <div class="emergency-name">
+                <p data-field="employee.emergency_contact.name">
+                JAYSON AUSTRIA
+                </p>
+            </div>
+                <p>
+                    Contact No:
+                </p>
+            <div class="emergency-number">
+                <p data-field="employee.emergency_contact.number">
+                09123456789
+                </p>
+            </div>
+        </div>
+        
+        <div class ="signatory-section">  
+            <p>
+                This card remains the property of the company and must be surrendered upon resignation.
+            </p>
+            <p data-field="tenant.signatory.name">
+            RODULFO M. MALACA
+            </p>    
         <p data-field="tenant.signatory.title">
             Autorized Signatory
         </p>
+        <div class="signature">
          <img data-src="tenant.signature" src="assets/images/signature.png">
-       
+         </div>
+       </div>
 
     </div>
 </body>
