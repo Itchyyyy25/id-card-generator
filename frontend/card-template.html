@@ -13,49 +13,70 @@
         </div>
 
         <div class="card-middle">
-            <div class="photo-box">
-                <img data-src="employee.photo_url" src="assets/images/placeholder.png">
-            </div>
 
             <div class="emp-no-box">
-                <span>Employee No.</span>
-                <p data-field="employee.id_number">11916816</p>
-            </div>
-
-            <div class ="company-logo-box"> 
+                <div class ="company-logo-box"> 
                 <img data-src="tenant.assets.logo_url" src="assets/images/logo.png">
             </div>
+                <div class= "emp-value">
+                    <p data-field="employee.id_number">11916816</p>
+                </div>
+                
+                 <span>Employee No.</span>
+            </div>
+            <div class="photo-box">
+                <img data-src="employee.photo_url" src="assets/images/placeholder.png">
+            </div>   
         </div>
-            
-        <div class="card-info">
+    <div class="card-info">
             <div class="emp-ful-name">
-                <p data-field="employee.full_name">
-                    ISIDRO A. UDANI JR.
-                </p>
                 <p>
                     Name:
                 </p>
+
+                <div class= "emp-value">
+                    <p data-field="employee.full_name">
+                    ISIDRO A. UDANI JR.
+                    </p>
+                </div>
+                <hr>
             </div>
 
             <div class="emp-pos">
-                <p data-field="employee.position">
-                    JANITOR
-                </p>
                 <p>
                     Position:
                 </p>
+                <div class= "emp-value">
+                    <p data-field="employee.position">
+                    JANITOR
+                    </p>
+                </div>    
+                
+                
             </div>
-
-        </div>
+         
+    </div>
+            <div class="card-signature">                  
+                    <hr>
+                    <p>
+                        Employee's Signature
+                    </p>
+            </div>  
+    </div>
+    
+   
 
     <div id="card-back">
         <div class ="address-section">
             <P>
                 Home Address:
             </P>
-            <p data-field="employee.address">
+            <div class="emp-value">
+                <p data-field="employee.address">
                 BLOCK 3 LOT 9
-            </p>
+                </p>
+            </div>
+            
         </div>
 
         <div class="emergency-section">
@@ -66,33 +87,45 @@
                     Name:
                 </p>
             <div class="emergency-name">
+               <div class="emp-value"> 
                 <p data-field="employee.emergency_contact.name">
                 JAYSON AUSTRIA
                 </p>
+               </div>
+                
+                <hr>
             </div>
                 <p>
                     Contact No:
                 </p>
             <div class="emergency-number">
-                <p data-field="employee.emergency_contact.number">
-                09123456789
-                </p>
+                <div class="emp-value">
+                    <p data-field="employee.emergency_contact.number">
+                    09123456789
+                    </p>
+                </div>
+                
+                <hr>
             </div>
         </div>
-        
-        <div class ="signatory-section">  
+         <div class="card-message">
             <p>
                 This card remains the property of the company and must be surrendered upon resignation.
             </p>
+            </div>
+        <div class ="signatory-section">  
+
+            <div class="signature">
+            <img data-src="tenant.signatory.signature_url" src="assets/images/signature.png">
+            </div>
             <p data-field="tenant.signatory.name">
             RODULFO M. MALACA
-            </p>    
+            </p> 
+            <hr>   
         <p data-field="tenant.signatory.title">
             Autorized Signatory
         </p>
-        <div class="signature">
-         <img data-src="tenant.signature" src="assets/images/signature.png">
-         </div>
+        
        </div>
 
     </div>
