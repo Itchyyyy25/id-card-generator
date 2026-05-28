@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="css/card.css">
 </head>
 <body>
+    
+
     <div id="card-front">
         <div class= "card-header">
             <img data-src="tenant.assets.header_logo_url" src="assets/images/header_logo.png">
@@ -111,26 +113,29 @@
                 <hr>
             </div>
         </div>
-      
             <p class="card-message">
                 This card remains the property of the company and must be surrendered upon resignation.
-            </p>
+            </p>  
+            
            
-        <div class ="signatory-section">  
-
+        <div class ="signatory-section">
+            
+            <div class="name-block">
             <div class="signature">
             <img data-src="tenant.signatory.signature_url" src="assets/images/signature.png">
             </div>
             <p class="emp-value" data-field="tenant.signatory.name">
             RODULFO M. MALACA
             </p> 
+            </div>
             <hr>   
-        <p data-field="tenant.signatory.title">
+        <p class="signatory-title" data-field="tenant.signatory.title">
             Authorized Signatory
-        </p>
-        
+        </p> 
        </div>
 
     </div>
+    <script src="js/state.js"></script>
+    <script src="js/renderer.js"></script>
 </body>
 </html>

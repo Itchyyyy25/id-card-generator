@@ -21,16 +21,14 @@
     margin-bottom: 0;
 }
 #card-back .address-section .emp-value {
-    margin-top:1cqmin;
+    margin-top: 2mm;
 }
 
 #card-front .emp-no-box span {
     margin-top: 0;
     display: block;
 }
-#card-front .emergency-section p{
-  margin-bottom: 10mm;
-}
+
 
 .emergency-name {
   margin-top : 2mm;
@@ -119,16 +117,25 @@ height: auto;
   border-top:0.3mm solid #000;
 }
 
-
+body {
+    display: flex;
+    flex-direction: row;
+    gap: 100px;
+    padding: 10px;
+}
 
 
 
 #card-back .card-message{
     font-size: 7pt;
-    font-weight: bold;
+    font-style: italic;
     text-align: center;
-    height : 20%;
-    padding-top:2mm;
+    padding-top:3mm;
+    padding-left: 2mm;
+    padding-right: 2mm;
+}
+#card-back .signatory-title {
+    font-style: italic;
 }
 #card-front .card-signature {
   margin-top: auto;
@@ -146,13 +153,26 @@ margin-bottom: 2mm;
 #card-back .signatory-section {
 text-align: center;
 margin-top: auto;
+margin-bottom: 3mm;
+
 
 }
 #card-back .signature img {
     width: 20mm;
-  
+    position: absolute;
+    top: -3mm;
+    left: 50%;
+    transform: translateX(-50%);
     mix-blend-mode: multiply;
+   
 }
+#card-back .name-block {
+    position: relative;
+    padding-top: 8mm;
+    text-align: center;
+}
+
+
 
 hr {
     border: none;
@@ -162,9 +182,15 @@ hr {
     margin: 0.1mm 0;
 }
 
+
+
+.text-normal { font-size: 7pt; }
+.text-medium { font-size: 6pt; }
+.text-small  { font-size: 5pt; }
+
 @media screen {
   #card-front, #card-back { 
-    transform: scale(3.5); 
+    transform: scale(1.5); 
     transform-origin: top left;
   }
 }
