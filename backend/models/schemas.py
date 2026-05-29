@@ -1,0 +1,41 @@
+from pydantic import BaseModel
+from typing import Optional
+
+# Emergency contact nested model
+class EmergencyContact(BaseModel):
+    name: str
+    number: str
+
+# Employee data — mirrors your state.js employee object exactly
+class EmployeeData(BaseModel):
+    id_number: str
+    full_name: str
+    position: str
+    photo_url: Optional[str] = None
+    address_line1: str
+    address_line2: str
+    address_line3: str
+    emergency_contact: EmergencyContact
+
+# Signatory nested model
+class Signatory(BaseModel):
+    name: str
+    title: str
+    signature_url: Optional[str] = None
+
+# Tenant assets nested model
+class TenantAssets(BaseModel):
+    header_logo_url: str
+    logo_url: str
+
+# Tenant config — mirrors your tenant_eqisi.json
+class TenantConfig(BaseModel):
+    tenant_id: str
+    display_name: str
+    assets: TenantAssets
+    signatory: Signatory
+
+# The combined payload the frontend sends to generate-pdf
+class PDFRequest(BaseModel):
+    tenant: TenantConfig
+    employee: EmployeeData

@@ -127,26 +127,52 @@
         // ── FETCH EMPLOYEE ──────────────────────────────────────
         // Currently calls the FastAPI backend which does not exist yet.
         // For now it just shows the mock data already in the iframe.
-        btnFetch.addEventListener('click', function() {
-            const employeeId = inputId.value.trim();
-            
-            if (!employeeId) {
-                statusMsg.textContent = 'Please enter an Employee ID.';
-                return;
+      btnFetch.addEventListener('click', async function() {
+    const employeeId = inputId.value.trim();
+    
+    if (!employeeId) {
+        statusMsg.textContent = 'Please enter an Employee ID.';
+        return;
+    }
+
+    statusMsg.textContent = 'Loading employee ' + employeeId + '...';
+
+    try {
+        const response = await fetch(
+            `http://localhost:8000/api/v1/tenant/eqisi/employee/${employeeId}`
+        );
+
+        if (!response.ok) {
+            statusMsg.textContent = 'Employee not found.';
+            return;
+        }
+
+        const employeeData = await response.json();
+        const iframe = document.getElementById('card-preview');
+
+        // Helper function to inject data into the iframe
+        function injectIntoIframe() {
+            try {
+                iframe.contentWindow.appState.employee = employeeData;
+                iframe.contentWindow.renderCard();
+                statusMsg.textContent = 'Loaded: ' + employeeData.full_name;
+            } catch (e) {
+                statusMsg.textContent = 'Error updating card: ' + e.message;
             }
+        }
 
-            statusMsg.textContent = 'Loading employee ' + employeeId + '...';
+        // If iframe is already loaded, inject immediately
+        // Otherwise wait for it to load first
+        if (iframe.contentDocument.readyState === 'complete') {
+            injectIntoIframe();
+        } else {
+            iframe.onload = injectIntoIframe;
+        }
 
-            // TODO: replace this with real fetch call to FastAPI
-            // fetch('/api/v1/tenant/eqisi/employee/' + employeeId)
-            //     .then(res => res.json())
-            //     .then(data => {
-            //         update iframe state with data
-            //     })
-
-            // For now — confirm mock data is showing
-            statusMsg.textContent = 'Showing mock data for Employee ID: ' + employeeId;
-        });
+    } catch (error) {
+        statusMsg.textContent = 'Error connecting to server: ' + error.message;
+    }
+});
 
 
         // ── DOWNLOAD PDF ────────────────────────────────────────
