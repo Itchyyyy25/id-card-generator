@@ -6,7 +6,10 @@ import httpx
 MOCK_EMPLOYEES = {
     "11916816": {
         "id_number": "11916816",
-        "full_name": "ISIDRO A. UDANI JR.",
+        "first_name": "ISIDRO",
+        "last_name": "UDANI",
+        "middle_initial": "A",
+        "suffix": "JR.",
         "position": "JANITOR",
         "photo_url": None,
         "address_line1": "BLOCK 3 LOT 9",
@@ -40,7 +43,10 @@ async def get_employee(employee_id: str, tenant_id: str) -> EmployeeData:
     data = MOCK_EMPLOYEES[employee_id]
     return EmployeeData(
         id_number=data["id_number"],
-        full_name=data["full_name"],
+        first_name=data["first_name"],
+        last_name=data["last_name"],
+        middle_initial=data.get("middle_initial"),
+        suffix=data.get("suffix"),
         position=data["position"],
         photo_url=data["photo_url"],
         address_line1=data["address_line1"],

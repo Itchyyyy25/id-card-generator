@@ -69,7 +69,9 @@
             display: flex;
             gap: 10px;
             align-items: flex-start;
-            justify-content: center; 
+            justify-content: center;
+            margin-top: 20px;
+            height: 600px;
         }
 
         /* 
@@ -78,10 +80,12 @@
             At 3.5x scale the card renders at ~714px wide.
             We size the iframe to contain it.
         */
-        .card-frame {
-              width: 530px;
-            height: 900px;
+       .card-frame {
+            width: 430px;
+            height: 326px;
             border: none;
+            transform: scale(1.8);
+            transform-origin: top center;
         }
 
         .status {
@@ -117,8 +121,9 @@
             </iframe>
         </div>
     </div>
-
+    
     <script>
+        
         const statusMsg = document.getElementById('status-msg');
         const btnFetch = document.getElementById('btn-fetch');
         const btnDownload = document.getElementById('btn-download');
@@ -127,7 +132,9 @@
         // ── FETCH EMPLOYEE ──────────────────────────────────────
         // Currently calls the FastAPI backend which does not exist yet.
         // For now it just shows the mock data already in the iframe.
-      btnFetch.addEventListener('click', async function() {
+       let currentEmployeeData = null;
+
+btnFetch.addEventListener('click', async function() {
     const employeeId = inputId.value.trim();
     
     if (!employeeId) {
@@ -148,53 +155,84 @@
         }
 
         const employeeData = await response.json();
+        
+        // Store in parent window for PDF generation
+        currentEmployeeData = employeeData;
+
+        // Send to iframe for preview update
         const iframe = document.getElementById('card-preview');
+        iframe.contentWindow.postMessage({
+            type: 'UPDATE_EMPLOYEE',
+            employee: employeeData
+        }, '*');
 
-        // Helper function to inject data into the iframe
-        function injectIntoIframe() {
-            try {
-                iframe.contentWindow.appState.employee = employeeData;
-                iframe.contentWindow.renderCard();
-                statusMsg.textContent = 'Loaded: ' + employeeData.full_name;
-            } catch (e) {
-                statusMsg.textContent = 'Error updating card: ' + e.message;
-            }
-        }
-
-        // If iframe is already loaded, inject immediately
-        // Otherwise wait for it to load first
-        if (iframe.contentDocument.readyState === 'complete') {
-            injectIntoIframe();
-        } else {
-            iframe.onload = injectIntoIframe;
-        }
+        statusMsg.textContent = 'Loaded: ' + employeeData.first_name + ' ' + employeeData.last_name;
 
     } catch (error) {
         statusMsg.textContent = 'Error connecting to server: ' + error.message;
     }
 });
 
-
         // ── DOWNLOAD PDF ────────────────────────────────────────
         // Sends the current state to FastAPI Playwright endpoint.
         // FastAPI does not exist yet — this is the stub.
-        btnDownload.addEventListener('click', function() {
-            statusMsg.textContent = 'Generating PDF...';
+      btnDownload.addEventListener('click', async function() {
+    statusMsg.textContent = 'Generating PDF...';
 
-            // TODO: replace with real fetch call to FastAPI
-            // fetch('/api/v1/tenant/eqisi/generate-pdf', {
-            //     method: 'POST',
-            //     headers: { 'Content-Type': 'application/json' },
-            //     body: JSON.stringify(currentState)
-            // })
-            // .then(res => res.blob())
-            // .then(blob => {
-            //     trigger download
-            // })
+    const iframe = document.getElementById('card-preview');
+    if (!currentEmployeeData) {
+    statusMsg.textContent = 'Please load an employee first.';
+    return;
+    }
 
-            // Stub response for now
-            statusMsg.textContent = 'PDF endpoint not yet connected. Backend coming next.';
-        });
+    try {
+        const response = await fetch(
+            'http://localhost:8000/api/v1/tenant/eqisi/generate-pdf',
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+               body: JSON.stringify({
+    tenant: {
+        tenant_id: "eqisi",
+        display_name: "Excel Quality Integrated Solutions Inc.",
+        assets: {
+            header_logo_url: "assets/images/header_logo.png",
+            logo_url: "assets/images/logo.png"
+        },
+        signatory: {
+            name: "RODULFO M. MALACA",
+            title: "Authorized Signatory",
+            signature_url: "assets/images/signature.png"
+        }
+    },
+    employee: currentEmployeeData
+})
+            }
+        );
+
+        if (!response.ok) {
+            const error = await response.text();
+            statusMsg.textContent = 'PDF generation failed: ' + error;
+            return;
+        }
+
+        const controlNumber = response.headers.get('X-Control-Number');
+        const last4 = controlNumber ? controlNumber.slice(-4) : '0000';
+        const filename = `id-card-${currentEmployeeData.last_name}-${currentEmployeeData.id_number}-${last4}.pdf`;
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        statusMsg.textContent = 'PDF downloaded successfully.';
+
+    } catch (error) {
+        statusMsg.textContent = 'Error: ' + error.message;
+    }
+});
     </script>
 </body>
 </html>

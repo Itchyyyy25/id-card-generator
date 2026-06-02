@@ -16,7 +16,10 @@ const appState = {
 
     employee: {
         id_number: "11916816",
-        full_name: "ISIDRO A. UDANI JR.",
+        first_name: "ISIDRO",
+        last_name: "UDANI",
+        middle_initial: "A",
+        suffix: "JR.",
         position: "JANITOR",
         photo_url: "assets/images/placeholder.png",
         address_line1: "BLOCK 3 LOT 9",
@@ -32,6 +35,7 @@ const appState = {
         active_side: "front",
         is_loading: false,
         pdf_generating: false
-    }
+    },
+    control_number: "000000000000"
 
 }

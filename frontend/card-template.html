@@ -33,7 +33,7 @@
                 <p>
                     Name:
                 </p>
-                    <p class="emp-value" data-field="employee.full_name">
+                    <p class="emp-value" id="display-full-name">
                     ISIDRO A. UDANI JR.
                     </p>
                 
@@ -133,9 +133,18 @@
             Authorized Signatory
         </p> 
        </div>
-
+        <p class="control-number" data-field="control_number">000000000000</p>
     </div>
+   
     <script src="js/state.js"></script>
     <script src="js/renderer.js"></script>
+    <script>
+    window.addEventListener('message', function(event) {
+        if (event.data && event.data.type === 'UPDATE_EMPLOYEE') {
+            appState.employee = event.data.employee;
+            renderCard();
+        }
+    });
+</script>
 </body>
 </html>

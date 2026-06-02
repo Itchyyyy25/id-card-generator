@@ -15,7 +15,6 @@ function renderCard() {
     textFields.forEach(function(element) {
         const path = element.getAttribute('data-field');
         const value = resolvePath(appState, path);
-        
         if (value !== null && value !== undefined) {
             element.textContent = value;
 
@@ -30,8 +29,68 @@ function renderCard() {
             }
         }
     });
+     textFields.forEach(function(element) {
+        const path = element.getAttribute('data-field');
+        const value = resolvePath(appState, path);
+        const emp = appState.employee;
+        const fullName = [
+            emp.first_name,
+            emp.middle_initial ? emp.middle_initial + '.' : '',
+            emp.last_name,
+            emp.suffix || ''
+        ].filter(Boolean).join(' ');
+        const nameEl = document.getElementById('display-full-name');
+if (nameEl) nameEl.textContent = fullName;
+        if (value !== null && value !== undefined) {
+            element.textContent = value;
 
+            // overflow protection — applies to long string fields
+            const length = value.toString().length;
+            if (length < 25) {
+                element.classList.add('text-normal');
+            } else if (length < 40) {
+                element.classList.add('text-medium');
+            } else {
+                element.classList.add('text-small');
+            }
+        }
+    });
+ textFields.forEach(function(element) {
+        const path = element.getAttribute('data-field');
+        const value = resolvePath(appState, path);
+        const emp = appState.employee;
+        const fullName = [
+            emp.first_name,
+            emp.middle_initial ? emp.middle_initial + '.' : '',
+            emp.last_name,
+            emp.suffix || ''
+        ].filter(Boolean).join(' ');
+        const nameEl = document.getElementById('display-full-name');
+if (nameEl) nameEl.textContent = fullName;
+        if (value !== null && value !== undefined) {
+            element.textContent = value;
 
+            // overflow protection — applies to long string fields
+            const length = value.toString().length;
+            if (length < 25) {
+                element.classList.add('text-normal');
+            } else if (length < 40) {
+                element.classList.add('text-medium');
+            } else {
+                element.classList.add('text-small');
+            }
+        }
+    });
+    const emp = appState.employee;
+    const fullName = [
+        emp.first_name,
+        emp.middle_initial ? emp.middle_initial + '.' : '',
+        emp.last_name,
+        emp.suffix || ''
+    ].filter(Boolean).join(' ');
+    const nameEl = document.getElementById('display-full-name');
+    if (nameEl) nameEl.textContent = fullName;
+    
     // STEP 2: inject image sources
     const imageFields = document.querySelectorAll('[data-src]');
     

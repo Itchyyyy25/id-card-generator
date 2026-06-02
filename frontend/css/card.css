@@ -8,6 +8,12 @@
   padding: 1mm; 
   border-style:double;
 }
+html, body {
+    width: 110mm;
+    height: 85.60mm;
+    overflow: hidden;
+    margin: 0;
+}
 
 #card-front .emp-value,#card-back .emp-value {
     font-size: 7pt;
@@ -47,11 +53,11 @@ line-height: 1.3;
 }
 
 body {
-display: flex;
-flex-direction: row;
-gap: 520px;
+    display: flex;
+    flex-direction: row;
+    gap: 5mm;
+    padding: 0;
 }
-
 #card-back {
 display: flex;
 flex-direction: column; 
@@ -117,12 +123,6 @@ height: auto;
   border-top:0.3mm solid #000;
 }
 
-body {
-    display: flex;
-    flex-direction: row;
-    gap: 100px;
-    padding: 10px;
-}
 
 
 
@@ -188,12 +188,13 @@ hr {
 .text-medium { font-size: 6pt; }
 .text-small  { font-size: 5pt; }
 
-@media screen {
-  #card-front, #card-back { 
-    transform: scale(1.5); 
-    transform-origin: top left;
-  }
+.control-number {
+    font-size: 5pt;
+    text-align: right;
+    color: #555;
+    padding-right: 1mm;
 }
+
 
 * {
   -webkit-print-color-adjust: exact;

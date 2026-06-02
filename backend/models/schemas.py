@@ -9,7 +9,10 @@ class EmergencyContact(BaseModel):
 # Employee data — mirrors your state.js employee object exactly
 class EmployeeData(BaseModel):
     id_number: str
-    full_name: str
+    first_name: str
+    last_name: str
+    middle_initial: Optional[str] = None
+    suffix: Optional[str] = None
     position: str
     photo_url: Optional[str] = None
     address_line1: str
