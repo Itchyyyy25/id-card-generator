@@ -97,7 +97,7 @@
 </head>
 <body>
     <div class="shell">
-        <h1>EQISI ID Card Generator</h1>
+        <h1>ID Card Generator</h1>
 
         <div class="controls">
             <input 
@@ -128,13 +128,22 @@
         const btnFetch = document.getElementById('btn-fetch');
         const btnDownload = document.getElementById('btn-download');
         const inputId = document.getElementById('input-employee-id');
+        const params = new URLSearchParams(window.location.search);
+        const empidnoFromUrl = params.get('empidno');
 
+        if (empidnoFromUrl) {
+            inputId.value = empidnoFromUrl;
+            const iframe = document.getElementById('card-preview');
+            iframe.addEventListener('load', function() {
+                btnFetch.click();
+            }, { once: true });
+        }
         // ── FETCH EMPLOYEE ──────────────────────────────────────
         // Currently calls the FastAPI backend which does not exist yet.
         // For now it just shows the mock data already in the iframe.
        let currentEmployeeData = null;
 
-btnFetch.addEventListener('click', async function() {
+    btnFetch.addEventListener('click', async function() {
     const employeeId = inputId.value.trim();
     
     if (!employeeId) {

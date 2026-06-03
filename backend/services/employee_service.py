@@ -1,3 +1,4 @@
+import json
 import os
 import httpx
 from dotenv import load_dotenv
@@ -35,7 +36,7 @@ async def get_employee(employee_id: str, tenant_id: str) -> EmployeeData:
         async with httpx.AsyncClient(timeout=10.0) as client:
             response = client and await client.get(EMPLOYEE_API_URL)
             response.raise_for_status()
-            raw_response = response.json()
+            raw_response = json.loads(response.content.decode('latin-1'))
             all_employees = raw_response.get("data", [])
     except httpx.TimeoutException:
         raise Exception("Employee API timed out. Please try again.")
