@@ -1,59 +1,55 @@
-from models.schemas import EmployeeData, EmergencyContact
+import os
 import httpx
+from dotenv import load_dotenv
+from models.schemas import EmployeeData, EmergencyContact
 
-# ── MOCK DATA ─────────────────────────────────────────────────
-# Replace this function body with a real API call in Phase 2
-MOCK_EMPLOYEES = {
-    "11916816": {
-        "id_number": "11916816",
-        "first_name": "ISIDRO",
-        "last_name": "UDANI",
-        "middle_initial": "A",
-        "suffix": "JR.",
-        "position": "JANITOR",
-        "photo_url": None,
-        "address_line1": "BLOCK 3 LOT 9",
-        "address_line2": "PINAGSAMA PHASE 2 VILLAGE",
-        "address_line3": "TAGUIG CITY",
-        "emergency_contact": {
-            "name": "JAYSON AUSTRIA",
-            "number": "09935266251"
-        }
-    }
-}
+load_dotenv()
 
-async def get_employee(employee_id: str, tenant_id: str) -> EmployeeData:
-    """
-    Phase 1: returns mock data.
-    Phase 2: replace with httpx call to external API.
+EMPLOYEE_API_URL = os.getenv("EMPLOYEE_API_URL")
+
+def normalize_employee(raw: dict) -> EmployeeData:
+    middle_name = raw.get("emiddlename", "")
+    middle_initial = middle_name[0] if middle_name else None
     
-    Example Phase 2 replacement:
-    async with httpx.AsyncClient() as client:
-        response = await client.get(
-            f"{EXTERNAL_API_URL}/employees/{employee_id}",
-            headers={"Authorization": f"Bearer {api_key}"}
-        )
-        raw = response.json()
-        return normalize_employee(raw)
-    """
-    
-    if employee_id not in MOCK_EMPLOYEES:
-        return None
-    
-    data = MOCK_EMPLOYEES[employee_id]
+    address_line3 = f"{raw.get('ecurtown', '')} {raw.get('ecurprov', '')}".strip()
+
     return EmployeeData(
-        id_number=data["id_number"],
-        first_name=data["first_name"],
-        last_name=data["last_name"],
-        middle_initial=data.get("middle_initial"),
-        suffix=data.get("suffix"),
-        position=data["position"],
-        photo_url=data["photo_url"],
-        address_line1=data["address_line1"],
-        address_line2=data["address_line2"],
-        address_line3=data["address_line3"],
+        id_number=str(raw["empidno"]),
+        first_name=raw.get("efirstname", ""),
+        last_name=raw.get("elastname", ""),
+        middle_initial=middle_initial,
+        suffix=raw.get("eothername") or None,
+        position=raw.get("eposition", ""),
+        photo_url=None,
+        address_line1=raw.get("ecurlotno", ""),
+        address_line2=raw.get("ecurbrgy", ""),
+        address_line3=address_line3,
         emergency_contact=EmergencyContact(
-            name=data["emergency_contact"]["name"],
-            number=data["emergency_contact"]["number"]
+            name=raw.get("eincasename", ""),
+            number=raw.get("eincasetel", "")
         )
     )
+
+async def get_employee(employee_id: str, tenant_id: str) -> EmployeeData:
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            response = client and await client.get(EMPLOYEE_API_URL)
+            response.raise_for_status()
+            raw_response = response.json()
+            all_employees = raw_response.get("data", [])
+    except httpx.TimeoutException:
+        raise Exception("Employee API timed out. Please try again.")
+    except httpx.HTTPStatusError as e:
+        raise Exception(f"Employee API returned an error: {e.response.status_code}")
+    except Exception as e:
+        raise Exception(f"Failed to reach employee API: {str(e)}")
+
+    match = next(
+        (emp for emp in all_employees if str(emp.get("empidno")) == str(employee_id)),
+        None
+    )
+
+    if match is None:
+        return None
+
+    return normalize_employee(match)
