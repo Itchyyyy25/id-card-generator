@@ -88,6 +88,13 @@ if (nameEl) nameEl.textContent = fullName;
         emp.last_name,
         emp.suffix || ''
     ].filter(Boolean).join(' ');
+    
+        document.querySelectorAll('[data-field]').forEach(function(element) {
+            if (!element.textContent.trim()) {
+                element.innerHTML = '&nbsp;';
+            }
+        });
+
     const nameEl = document.getElementById('display-full-name');
     if (nameEl) nameEl.textContent = fullName;
     

@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from services.employee_service import get_employee
+from services.tenant_service import get_tenant_for_company
 
 router = APIRouter()
 
@@ -20,3 +21,11 @@ async def fetch_employee(tenant_id: str, employee_id: str):
         )
 
     return employee
+
+@router.get("/api/v1/tenant/{tenant_id}/resolve-tenant")
+async def resolve_tenant(tenant_id: str, company: str):
+    try:
+        tenant = await get_tenant_for_company(company)
+        return tenant
+    except Exception as e:
+        raise HTTPException(status_code=404, detail=str(e))

@@ -1,18 +1,9 @@
 {
-    "tenant_id": "eqisi",
-    "display_name": "Excel Quality Integrated Solutions Inc.",
-    "layout_orientation": "portrait",
-    "dimensions": {
-        "width_mm": 53.98,
-        "height_mm": 85.60
-    },
-    "assets": {
-        "header_logo_url": "assets/images/header_logo.png",
-        "logo_url": "assets/images/logo.png",
-        "signature_url": "assets/images/signature.png"
-    },
+    "company_name_con_x": "EXCEL QUALITY INTEGRATED SOLUTIONS, INC.",
+    "header_logo_url": "assets/images/header_logo.png",
     "signatory": {
         "name": "RODULFO M. MALACA",
-        "title": "Authorized Signatory"
+        "title": "Authorized Signatory",
+        "signature_url": "assets/images/signature.png"
     }
 }

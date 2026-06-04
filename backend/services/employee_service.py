@@ -10,24 +10,26 @@ EMPLOYEE_API_URL = os.getenv("EMPLOYEE_API_URL")
 
 def normalize_employee(raw: dict) -> EmployeeData:
     middle_name = raw.get("emiddlename", "")
+    
     middle_initial = middle_name[0] if middle_name else None
     
     address_line3 = f"{raw.get('ecurtown', '')} {raw.get('ecurprov', '')}".strip()
 
     return EmployeeData(
-        id_number=str(raw["empidno"]),
+         id_number=str(raw["empidno"]),
         first_name=raw.get("efirstname", ""),
         last_name=raw.get("elastname", ""),
         middle_initial=middle_initial,
         suffix=raw.get("eothername") or None,
         position=raw.get("eposition", ""),
         photo_url=None,
+        groupofcompany=raw.get("groupofcompany", ""),
         address_line1=raw.get("ecurlotno", ""),
         address_line2=raw.get("ecurbrgy", ""),
         address_line3=address_line3,
         emergency_contact=EmergencyContact(
-            name=raw.get("eincasename", ""),
-            number=raw.get("eincasetel", "")
+        name=raw.get("eincasename", ""),
+        number=raw.get("eincasetel", "")
         )
     )
 

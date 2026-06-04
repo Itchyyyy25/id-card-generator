@@ -2,32 +2,32 @@ const appState = {
 
     tenant: {
         id: "eqisi",
-        display_name: "Excel Quality Integrated Solutions Inc.",        // full company name
+        display_name: "Excel Quality Integrated Solutions Inc.",       
         assets: {
-            header_logo_url: "assets/images/header_logo.png", // local path for now
-            logo_url: "assets/images/logo.png"         // local path for now
+            header_logo_url: "assets/images/header_logo.png",
+            logo_url: "assets/images/logo.png"        
         },
         signatory: {
-            name: "RODULFO M. MALACA",            // Rodulfo's full name
-            title: "Authorized Signatory",           // his title
-            signature_url: "assets/images/signature.png"    // local path for now
+            name: "JOHN DOE",            
+            title: "Authorized Signatory",           
+            signature_url: "assets/images/signature.png"    
         }
     },
 
     employee: {
-        id_number: "11916816",
-        first_name: "ISIDRO",
-        last_name: "UDANI",
-        middle_initial: "A",
-        suffix: "JR.",
-        position: "JANITOR",
-        photo_url: "assets/images/placeholder.png",
-        address_line1: "BLOCK 3 LOT 9",
-        address_line2: "PINAGSAMA PHASE 2 VILLAGE",
-        address_line3: "TAGUIG CITY",
+         id_number: '00000000',
+        first_name: 'JUAN',
+        last_name: 'DELA CRUZ',
+        middle_initial: 'S',
+        suffix: '',
+        position: 'POSITION',
+        photo_url: 'assets/images/placeholder.png',
+        address_line1: 'ADDRESS LINE 1',
+        address_line2: 'ADDRESS LINE 2',
+        address_line3: 'CITY PROVINCE',
         emergency_contact: {
-            name: "JAYSON AUSTRIA",
-            number: "09123456789"
+        name: 'CONTACT NAME',
+        number: '09000000000'
         }
     },
 
@@ -39,3 +39,19 @@ const appState = {
     control_number: "000000000000"
 
 }
+const defaultEmployeeState = {
+    id_number: '00000000',
+    first_name: 'JUAN',
+    last_name: 'DELA CRUZ',
+    middle_initial: 'S',
+    suffix: '',
+    position: 'POSITION',
+    photo_url: 'assets/images/placeholder.png',
+    address_line1: 'ADDRESS LINE 1',
+    address_line2: 'ADDRESS LINE 2',
+    address_line3: 'CITY PROVINCE',
+    emergency_contact: {
+        name: 'CONTACT NAME',
+        number: '09000000000'
+    }
+};

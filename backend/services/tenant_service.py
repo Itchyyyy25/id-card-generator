@@ -1,0 +1,44 @@
+import os
+import json
+import re
+from models.schemas import TenantConfig, TenantAssets, Signatory
+from services.company_service import get_company_by_name
+
+CONFIG_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "../config")
+)
+
+def load_local_configs() -> list:
+    configs = []
+    for filename in os.listdir(CONFIG_DIR):
+        if filename.endswith(".json"):
+            with open(os.path.join(CONFIG_DIR, filename), "r", encoding="utf-8") as f:
+                configs.append(json.load(f))
+    return configs
+
+def fix_url(url: str) -> str:
+    if not url:
+        return ""
+    url = url.replace('\\/', '/')
+    url = url.replace('https:://', 'https://')
+    url = url.replace('https://', 'https://')
+    return url
+
+async def get_tenant_for_company(company_name: str) -> TenantConfig:
+    company_data = await get_company_by_name(company_name)
+    
+    if not company_data:
+        raise Exception(f"Company not found in API: {company_name}")
+
+    return TenantConfig(
+        display_name=company_data.get("company_name_con_x", ""),
+        assets=TenantAssets(
+            header_logo_url=fix_url(company_data.get("header", "")),
+            logo_url=fix_url(company_data.get("company_id_logo", ""))
+        ),
+        signatory=Signatory(
+            name=company_data.get("signatory", "JOHN DOE"),
+            title="Authorized Signatory",
+            signature_url=fix_url(company_data.get("signatory_esig", ""))
+        )
+    )

@@ -6,7 +6,7 @@ class EmergencyContact(BaseModel):
     name: str
     number: str
 
-# Employee data — mirrors your state.js employee object exactly
+# Employee data
 class EmployeeData(BaseModel):
     id_number: str
     first_name: str
@@ -19,6 +19,7 @@ class EmployeeData(BaseModel):
     address_line2: str
     address_line3: str
     emergency_contact: EmergencyContact
+    groupofcompany: Optional[str] = None
 
 # Signatory nested model
 class Signatory(BaseModel):
@@ -31,14 +32,12 @@ class TenantAssets(BaseModel):
     header_logo_url: str
     logo_url: str
 
-# Tenant config — mirrors your tenant_eqisi.json
+# Tenant config — built by backend, never sent by frontend
 class TenantConfig(BaseModel):
-    tenant_id: str
     display_name: str
     assets: TenantAssets
     signatory: Signatory
 
-# The combined payload the frontend sends to generate-pdf
+# PDF request — frontend only sends employee data now
 class PDFRequest(BaseModel):
-    tenant: TenantConfig
     employee: EmployeeData

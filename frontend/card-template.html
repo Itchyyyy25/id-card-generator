@@ -20,7 +20,7 @@
                 <div class ="company-logo-box"> 
                 <img data-src="tenant.assets.logo_url" src="assets/images/logo.png">
             </div>
-                    <p class="emp-value" data-field="employee.id_number">11916816</p>
+                    <p class="emp-value" data-field="employee.id_number">00000000</p>
                     <hr>
                  <span>Employee No.</span>
             </div>
@@ -34,7 +34,7 @@
                     Name:
                 </p>
                     <p class="emp-value" id="display-full-name">
-                    ISIDRO A. UDANI JR.
+                    JUAN DELA CRUZ
                     </p>
                 
                 <hr>
@@ -142,8 +142,15 @@
     window.addEventListener('message', function(event) {
         if (event.data && event.data.type === 'UPDATE_EMPLOYEE') {
             appState.employee = event.data.employee;
+            if (event.data.tenant) {
+                appState.tenant = event.data.tenant;
+            }
             renderCard();
         }
+         if (event.data && event.data.type === 'RESET_CARD') {
+        appState.employee = { ...defaultEmployeeState };
+        renderCard();
+}
     });
 </script>
 </body>

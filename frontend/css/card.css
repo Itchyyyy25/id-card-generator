@@ -182,6 +182,14 @@ hr {
     margin: 0.1mm 0;
 }
 
+.status.placeholder-notice {
+    background: #FEF9C3;
+    color: #854D0E;
+    border: 1px solid #FDE047;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-weight: bold;
+}
 
 
 .text-normal { font-size: 7pt; }
@@ -193,6 +201,21 @@ hr {
     text-align: right;
     color: #555;
     padding-right: 1mm;
+}
+.spinner {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #ccc;
+    border-top-color: #333;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
 }
 
 

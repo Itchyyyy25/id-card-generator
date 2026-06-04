@@ -93,9 +93,60 @@
             color: #666;
             margin-top: 10px;
         }
+         .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-box {
+            background: #1a1a1a;
+            border-radius: 12px;
+            padding: 24px 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .loading-box .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid #555;
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        .loading-box p {
+            color: #fff;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body>
+        <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-box">
+            <div class="spinner"></div>
+            <p id="loading-message">Loading...</p>
+        </div>
+    </div>
     <div class="shell">
         <h1>ID Card Generator</h1>
 
@@ -122,126 +173,163 @@
         </div>
     </div>
     
-    <script>
-        
-        const statusMsg = document.getElementById('status-msg');
-        const btnFetch = document.getElementById('btn-fetch');
-        const btnDownload = document.getElementById('btn-download');
-        const inputId = document.getElementById('input-employee-id');
-        const params = new URLSearchParams(window.location.search);
-        const empidnoFromUrl = params.get('empidno');
-
-        if (empidnoFromUrl) {
-            inputId.value = empidnoFromUrl;
-            const iframe = document.getElementById('card-preview');
-            iframe.addEventListener('load', function() {
-                btnFetch.click();
-            }, { once: true });
-        }
-        // ── FETCH EMPLOYEE ──────────────────────────────────────
-        // Currently calls the FastAPI backend which does not exist yet.
-        // For now it just shows the mock data already in the iframe.
-       let currentEmployeeData = null;
-
-    btnFetch.addEventListener('click', async function() {
-    const employeeId = inputId.value.trim();
-    
-    if (!employeeId) {
-        statusMsg.textContent = 'Please enter an Employee ID.';
-        return;
-    }
-
-    statusMsg.textContent = 'Loading employee ' + employeeId + '...';
-
-    try {
-        const response = await fetch(
-            `http://localhost:8000/api/v1/tenant/eqisi/employee/${employeeId}`
-        );
-
-        if (!response.ok) {
-            statusMsg.textContent = 'Employee not found.';
-            return;
-        }
-
-        const employeeData = await response.json();
-        
-        // Store in parent window for PDF generation
-        currentEmployeeData = employeeData;
-
-        // Send to iframe for preview update
-        const iframe = document.getElementById('card-preview');
-        iframe.contentWindow.postMessage({
-            type: 'UPDATE_EMPLOYEE',
-            employee: employeeData
-        }, '*');
-
-        statusMsg.textContent = 'Loaded: ' + employeeData.first_name + ' ' + employeeData.last_name;
-
-    } catch (error) {
-        statusMsg.textContent = 'Error connecting to server: ' + error.message;
-    }
-});
-
-        // ── DOWNLOAD PDF ────────────────────────────────────────
-        // Sends the current state to FastAPI Playwright endpoint.
-        // FastAPI does not exist yet — this is the stub.
-      btnDownload.addEventListener('click', async function() {
-    statusMsg.textContent = 'Generating PDF...';
-
+  <script>
+    const statusMsg = document.getElementById('status-msg');
+    const btnFetch = document.getElementById('btn-fetch');
+    const btnDownload = document.getElementById('btn-download');
+    const inputId = document.getElementById('input-employee-id');
     const iframe = document.getElementById('card-preview');
-    if (!currentEmployeeData) {
-    statusMsg.textContent = 'Please load an employee first.';
-    return;
+    const loadingOverlay = document.getElementById('loading-overlay');
+    const loadingMessage = document.getElementById('loading-message');
+    let currentEmployeeData = null;
+
+    // ── URL PARAM AUTO-LOAD ─────────────────────────────────────
+    const params = new URLSearchParams(window.location.search);
+    const empidnoFromUrl = params.get('empidno');
+
+    if (empidnoFromUrl) {
+        inputId.value = empidnoFromUrl;
+        iframe.addEventListener('load', function() {
+            btnFetch.click();
+        }, { once: true });
     }
 
-    try {
-        const response = await fetch(
-            'http://localhost:8000/api/v1/tenant/eqisi/generate-pdf',
-            {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-               body: JSON.stringify({
-    tenant: {
-        tenant_id: "eqisi",
-        display_name: "Excel Quality Integrated Solutions Inc.",
-        assets: {
-            header_logo_url: "assets/images/header_logo.png",
-            logo_url: "assets/images/logo.png"
-        },
-        signatory: {
-            name: "RODULFO M. MALACA",
-            title: "Authorized Signatory",
-            signature_url: "assets/images/signature.png"
-        }
-    },
-    employee: currentEmployeeData
-})
-            }
-        );
+    // ── HELPERS ─────────────────────────────────────────────────
+   function setLoading(isLoading, message = 'Loading...') {
+    btnFetch.disabled = isLoading;
+    btnDownload.disabled = isLoading;
+    inputId.disabled = isLoading;
+    if (isLoading) {
+        loadingMessage.textContent = message;
+        loadingOverlay.classList.add('active');
+    } else {
+        loadingOverlay.classList.remove('active');
+    }
+    }
 
-        if (!response.ok) {
-            const error = await response.text();
-            statusMsg.textContent = 'PDF generation failed: ' + error;
+    function resetCard() {
+    currentEmployeeData = null;
+    statusMsg.className = 'status placeholder-notice';
+    statusMsg.textContent = 'Displaying sample card. Load an employee to generate an official ID.';
+    iframe.contentWindow.postMessage({ type: 'RESET_CARD' }, '*');
+    }
+
+    // ── FETCH EMPLOYEE ──────────────────────────────────────────
+    btnFetch.addEventListener('click', async function() {
+        const employeeId = inputId.value.trim();
+
+        if (!employeeId) {
+            statusMsg.textContent = 'Please enter an Employee ID.';
             return;
         }
 
-        const controlNumber = response.headers.get('X-Control-Number');
-        const last4 = controlNumber ? controlNumber.slice(-4) : '0000';
-        const filename = `id-card-${currentEmployeeData.last_name}-${currentEmployeeData.id_number}-${last4}.pdf`;
-        const blob = await response.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        a.click();
-        URL.revokeObjectURL(url);
+        if (!/^\d+$/.test(employeeId)) {
+            statusMsg.textContent = 'Employee ID must be numeric.';
+            return;
+        }
 
-        statusMsg.textContent = 'PDF downloaded successfully.';
+        setLoading(true, 'Loading employee...');
+        
 
-    } catch (error) {
-        statusMsg.textContent = 'Error: ' + error.message;
-    }
-});
-    </script>
+        try {
+            const response = await fetch(
+                `http://localhost:8000/api/v1/tenant/eqisi/employee/${employeeId}`
+            );
+
+            if (response.status === 404) {
+                statusMsg.textContent = 'Employee ID ' + employeeId + ' not found.';
+                resetCard();
+                return;
+            }
+
+            if (response.status === 503) {
+                statusMsg.textContent = 'Employee service is unavailable. Please try again.';
+                resetCard();
+                return;
+            }
+
+            if (!response.ok) {
+                statusMsg.textContent = 'Unexpected error. Please try again.';
+                resetCard();
+                return;
+            }
+
+            const employeeData = await response.json();
+            currentEmployeeData = employeeData;
+
+            // Fetch tenant data for preview
+            const tenantResponse = await fetch(
+                `http://localhost:8000/api/v1/tenant/eqisi/resolve-tenant?company=${encodeURIComponent(employeeData.groupofcompany)}`
+            );
+            const tenantData = tenantResponse.ok ? await tenantResponse.json() : null;
+
+            iframe.contentWindow.postMessage({
+                type: 'UPDATE_EMPLOYEE',
+                employee: employeeData,
+                tenant: tenantData
+            }, '*');
+
+            statusMsg.className = 'status';
+            statusMsg.textContent = 'Loaded: ' + employeeData.first_name + ' ' + employeeData.last_name;
+
+        } catch (error) {
+            statusMsg.textContent = 'Cannot connect to server. Is the backend running?';
+            resetCard();
+        } finally {
+            setLoading(false);
+        }
+    });
+
+    // ── DOWNLOAD PDF ────────────────────────────────────────────
+    btnDownload.addEventListener('click', async function() {
+        if (!currentEmployeeData) {
+            statusMsg.textContent = 'Please load an employee first.';
+            return;
+        }
+
+       setLoading(true, 'Generating PDF...');
+        
+
+        try {
+            console.log('groupofcompany:', currentEmployeeData.groupofcompany);
+            const response = await fetch(
+                'http://localhost:8000/api/v1/tenant/eqisi/generate-pdf',
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                   body: JSON.stringify({
+                        employee: currentEmployeeData
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                const error = await response.text();
+                statusMsg.textContent = 'PDF generation failed. Please try again.';
+                return;
+            }
+
+            const controlNumber = response.headers.get('X-Control-Number');
+            const last4 = controlNumber ? controlNumber.slice(-4) : '0000';
+            const filename = `id-card-${currentEmployeeData.last_name}-${currentEmployeeData.id_number}-${last4}.pdf`;
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            statusMsg.textContent = 'PDF downloaded successfully.';
+
+        } catch (error) {
+            statusMsg.textContent = 'Cannot connect to server. Is the backend running?';
+        } finally {
+            setLoading(false);
+        }
+        
+
+    });
+</script>
 </body>
 </html>
