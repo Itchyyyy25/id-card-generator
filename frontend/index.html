@@ -297,7 +297,8 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                    body: JSON.stringify({
-                        employee: currentEmployeeData
+                        employee: currentEmployeeData,
+                        html_with_state: iframe.contentWindow.document.documentElement.outerHTML
                     })
                 }
             );
