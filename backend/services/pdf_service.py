@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 def _generate_pdf_sync(html_content: str, width_mm: float, height_mm: float, base_url: str) -> bytes:
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        page = browser.new_page(viewport={"width": 416, "height": 324})
+        page = browser.new_page(viewport={"width": 505, "height": 387})
         page.emulate_media(media="print")
         
         # Navigate to base URL first so relative assets resolve correctly

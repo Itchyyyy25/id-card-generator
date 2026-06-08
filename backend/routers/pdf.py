@@ -52,8 +52,8 @@ async def create_pdf(tenant_id: str, payload: PDFRequest):
     try:
         pdf_bytes = await generate_pdf(
             html_content=html_with_state,
-            width_mm=110,
-            height_mm=85.80,
+            width_mm=133.6,
+            height_mm=102.4,
             base_url=base_url
         )
     except Exception as e:

@@ -65,13 +65,11 @@
             background: #15803D;
         }
 
-        .preview-area {
+                .preview-area {
             display: flex;
-            gap: 10px;
-            align-items: flex-start;
             justify-content: center;
-            margin-top: 20px;
-            height: 600px;
+            height: 620px;
+            overflow: visible;
         }
 
         /* 
@@ -80,13 +78,14 @@
             At 3.5x scale the card renders at ~714px wide.
             We size the iframe to contain it.
         */
-       .card-frame {
-            width: 430px;
-            height: 326px;
+            .card-frame {
+            width: 530px;
+            height: 400px;
             border: none;
-            transform: scale(1.8);
+            transform: scale(1.5);
             transform-origin: top center;
         }
+
 
         .status {
             font-size: 13px;
