@@ -133,7 +133,7 @@
             Authorized Signatory
         </p> 
        </div>
-        <p class="control-number" data-field="control_number">000000000000</p>
+        <p class="control-number">000000000000</p>
     </div>
    
     <script src="js/state.js"></script>
@@ -147,9 +147,10 @@
             }
             renderCard();
         }
-         if (event.data && event.data.type === 'RESET_CARD') {
-        appState.employee = { ...defaultEmployeeState };
-        renderCard();
+        if (event.data && event.data.type === 'RESET_CARD') {
+            appState.employee = { ...defaultEmployeeState };
+            appState.tenant = { ...defaultTenantState };
+            renderCard();
 }
     });
 </script>

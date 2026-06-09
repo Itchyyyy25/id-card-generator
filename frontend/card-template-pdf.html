@@ -11,24 +11,53 @@
             flex-direction: column;
         }
         #card-front .card-signature {
-            padding-top: 8mm;
+            padding-top: 3mm;
             text-align: center;
-            margin-top: auto;
         }
         #card-back .signatory-section {
-            padding-top: 6mm;
+            padding-top: 14mm;
             text-align: center;
+        }
+        #card-back .signature {
+            position: absolute;
+            top: -8mm;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            margin: 0;
+            z-index: 1;
         }
         #card-back .signature img {
             width: 24mm;
             display: block;
-            margin: 0 auto 1mm auto;
+            margin: 0 auto;
             position: static;
             transform: none;
-            mix-blend-mode: normal;
+            mix-blend-mode: multiply;
         }
         #card-back .name-block {
-            padding-top: 0;
+            position: relative;
+            min-height: 8mm;
+            padding-top: 1mm;
+            text-align: center;
+            margin-bottom: 0;
+        }
+
+        #card-back .name-block .emp-value {
+            position: relative;
+            z-index: 2;
+            background: transparent !important;
+            padding: 0;
+        }
+
+        #card-back .signatory-section hr {
+            position: relative;
+            z-index: 3;
+        }
+
+        #card-back .signatory-title {
+            position: relative;
+            z-index: 3;
         }
     </style>
 </head>
@@ -74,10 +103,10 @@
 
        
 
+        <div style="flex: 1;"></div>
+
         <div class="card-signature">
-             <div style="flex: 1;">
-                <hr>
-             </div>
+            <hr>
             <p>Employee's Signature</p>
         </div>
     </div>
@@ -116,12 +145,13 @@
         <div class="signatory-section">
             <div class="name-block">
                 <div class="signature">
-                    <img src="{{ tenant.signatory.signature_url or 'assets/images/signature.png' }}" style="width:24mm; display:block; margin: 0 auto 2mm auto;">
+                    <img src="{{ tenant.signatory.signature_url or 'assets/images/signature.png' }}">
                 </div>
                 <p class="emp-value">{{ tenant.signatory.name }}</p>
-            </div>
-            <hr>
+             <hr>
             <p class="signatory-title">{{ tenant.signatory.title }}</p>
+            </div>
+           
         </div>
 
         <p class="control-number">{{ control_number }}</p>

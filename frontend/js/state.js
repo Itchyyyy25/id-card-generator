@@ -36,7 +36,7 @@ const appState = {
         is_loading: false,
         pdf_generating: false
     },
-    control_number: "000000000000"
+    id_control_no: null
 
 }
 const defaultEmployeeState = {
@@ -53,5 +53,19 @@ const defaultEmployeeState = {
     emergency_contact: {
         name: 'CONTACT NAME',
         number: '09000000000'
+    },  
+    id_control_no: null
+}
+
+const defaultTenantState = {
+    display_name: "Company Name",
+    assets: {
+        header_logo_url: "assets/images/header_logo.png",
+        logo_url: "assets/images/logo.png"
+    },
+    signatory: {
+        name: "JOHN DOE",
+        title: "Authorized Signatory",
+        signature_url: "assets/images/signature.png"
     }
 };

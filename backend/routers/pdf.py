@@ -16,15 +16,15 @@ FRONTEND_DIR = os.path.abspath(
 
 jinja_env = Environment(loader=FileSystemLoader(FRONTEND_DIR))
 
-@router.post("/api/v1/tenant/{tenant_id}/generate-pdf")
-async def create_pdf(tenant_id: str, payload: PDFRequest):
+@router.post("/api/v1/generate-pdf")
+async def create_pdf(payload: PDFRequest):
 
     try:
         tenant = await get_tenant_for_company(payload.employee.groupofcompany)
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"Tenant resolution failed: {str(e)}")
 
-    control_number = f"{datetime.now().strftime('%m%d%Y%H%M%S')}{datetime.now().microsecond // 1000:03d}"
+    control_number = payload.employee.id_control_no or ""
 
     template = jinja_env.get_template("card-template-pdf.html")
     html_content = template.render(

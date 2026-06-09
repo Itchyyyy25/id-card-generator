@@ -55,6 +55,11 @@ if (nameEl) nameEl.textContent = fullName;
             }
         }
     });
+        const controlEl = document.querySelector('.control-number');
+        if (controlEl) {
+            controlEl.textContent = appState.employee.id_control_no || '000000000000';
+        }
+
  textFields.forEach(function(element) {
         const path = element.getAttribute('data-field');
         const value = resolvePath(appState, path);

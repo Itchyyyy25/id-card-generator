@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>EQISI ID Card Generator</title>
+    <title>ID Card Generator</title>
     <style>
       * {
         box-sizing: border-box;
@@ -19,7 +19,7 @@
       }
 
       .shell {
-        max-width: 2000px; /* was "auto" which is invalid */
+        max-width: 2000px;
         width: 100%;
         margin: 0 auto;
         text-align: center;
@@ -45,6 +45,7 @@
         border: 1px solid #ccc;
         border-radius: 4px;
         width: 200px;
+        display: none;
       }
 
       .controls button {
@@ -55,6 +56,10 @@
         cursor: pointer;
         background: #0f172a;
         color: #fff;
+      }
+
+      .controls button:first-of-type {
+        display: none;
       }
 
       .controls button:hover {
@@ -76,12 +81,6 @@
         overflow: visible;
       }
 
-      /* 
-            The iframe shows the card at 3.5x scale.
-            Card is 53.98mm wide. At 96dpi that is ~204px.
-            At 3.5x scale the card renders at ~714px wide.
-            We size the iframe to contain it.
-        */
       .card-frame {
         width: 530px;
         height: 400px;
@@ -90,11 +89,65 @@
         transform-origin: top center;
       }
 
-      .status {
+      .notification {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 4px;
+        border-left: 4px solid;
+        margin: 10px auto;
+        max-width: 600px;
+        text-align: left;
         font-size: 13px;
-        color: #666;
-        margin-top: 10px;
       }
+
+      .notification.info {
+        background: #eff6ff;
+        border-color: #3b82f6;
+        color: #1e40af;
+      }
+
+      .notification.success {
+        background: #f0fdf4;
+        border-color: #22c55e;
+        color: #166534;
+      }
+
+      .notification.error {
+        background: #fef2f2;
+        border-color: #ef4444;
+        color: #991b1b;
+      }
+
+      .notification.warning {
+        background: #fffbeb;
+        border-color: #f59e0b;
+        color: #92400e;
+      }
+
+      .notification-icon {
+        font-size: 15px;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .notification-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .notification-title {
+        font-weight: bold;
+        font-size: 13px;
+      }
+
+      .notification-message {
+        font-size: 12px;
+        opacity: 0.85;
+      }
+
       .loading-overlay {
         display: none;
         position: fixed;
@@ -151,6 +204,7 @@
         <p id="loading-message">Loading...</p>
       </div>
     </div>
+
     <div class="shell">
       <h1>ID Card Generator</h1>
 
@@ -164,8 +218,12 @@
         <button id="btn-download">Download PDF</button>
       </div>
 
-      <div class="status" id="status-msg">
-        Showing mock data. Enter an Employee ID and click Load Employee.
+      <div class="notification info" id="status-msg">
+        <span class="notification-icon">ℹ️</span>
+        <div class="notification-text">
+          <span class="notification-title">Sample Card</span>
+          <span class="notification-message">Load an employee to generate an official ID.</span>
+        </div>
       </div>
 
       <div class="preview-area">
@@ -182,6 +240,7 @@
       const iframe = document.getElementById("card-preview");
       const loadingOverlay = document.getElementById("loading-overlay");
       const loadingMessage = document.getElementById("loading-message");
+
       let currentEmployeeData = null;
 
       // ── URL PARAM AUTO-LOAD ─────────────────────────────────────
@@ -190,13 +249,9 @@
 
       if (empidnoFromUrl) {
         inputId.value = empidnoFromUrl;
-        iframe.addEventListener(
-          "load",
-          function () {
-            btnFetch.click();
-          },
-          { once: true },
-        );
+        iframe.addEventListener("load", function () {
+          btnFetch.click();
+        }, { once: true });
       }
 
       // ── HELPERS ─────────────────────────────────────────────────
@@ -212,11 +267,25 @@
         }
       }
 
-      function resetCard() {
+      function setStatus(type, title, message) {
+        statusMsg.className = `notification ${type}`;
+        const icons = { info: "ℹ️", success: "✅", error: "❌", warning: "⚠️" };
+        statusMsg.innerHTML = `
+          <span class="notification-icon">${icons[type]}</span>
+          <div class="notification-text">
+            <span class="notification-title">${title}</span>
+            <span class="notification-message">${message}</span>
+          </div>
+        `;
+      }
+
+      function resetCard(title = null, message = null, type = "info") {
         currentEmployeeData = null;
-        statusMsg.className = "status placeholder-notice";
-        statusMsg.textContent =
-          "Displaying sample card. Load an employee to generate an official ID.";
+        if (title) {
+          setStatus(type, title, message);
+        } else {
+          setStatus("info", "Sample Card", "Load an employee to generate an official ID.");
+        }
         iframe.contentWindow.postMessage({ type: "RESET_CARD" }, "*");
       }
 
@@ -229,12 +298,12 @@
             : "http://localhost:8000";
 
         if (!employeeId) {
-          statusMsg.textContent = "Please enter an Employee ID.";
+          setStatus("warning", "Input Required", "Please enter an Employee ID.");
           return;
         }
 
         if (!/^\d+$/.test(employeeId)) {
-          statusMsg.textContent = "Employee ID must be numeric.";
+          setStatus("warning", "Invalid Input", "Employee ID must be numeric.");
           return;
         }
 
@@ -242,38 +311,43 @@
 
         try {
           const response = await fetch(
-            `${baseUrl}/api/v1/tenant/eqisi/employee/${employeeId}`,
+            `${baseUrl}/api/v1/tenant/eqisi/employee/${employeeId}`
           );
 
           if (response.status === 404) {
-            statusMsg.textContent = "Employee ID " + employeeId + " not found.";
-            resetCard();
+            resetCard(
+              "Employee Not Found",
+              `No employee found with ID ${employeeId}. Please verify the ID and try again.`,
+              "error"
+            );
             return;
           }
 
           if (response.status === 503) {
-            statusMsg.textContent =
-              "Employee service is unavailable. Please try again.";
-            resetCard();
+            resetCard(
+              "Service Unavailable",
+              "Employee records are currently unavailable. Please try again in a few moments.",
+              "warning"
+            );
             return;
           }
 
           if (!response.ok) {
-            statusMsg.textContent = "Unexpected error. Please try again.";
-            resetCard();
+            resetCard(
+              "Unexpected Error",
+              "An unexpected error occurred. Please try again.",
+              "error"
+            );
             return;
           }
 
           const employeeData = await response.json();
           currentEmployeeData = employeeData;
 
-          // Fetch tenant data for preview
           const tenantResponse = await fetch(
-            `${baseUrl}/api/v1/tenant/eqisi/resolve-tenant?company=${encodeURIComponent(employeeData.groupofcompany)}`,
+            `${baseUrl}/api/v1/tenant/eqisi/resolve-tenant?company=${encodeURIComponent(employeeData.groupofcompany)}`
           );
-          const tenantData = tenantResponse.ok
-            ? await tenantResponse.json()
-            : null;
+          const tenantData = tenantResponse.ok ? await tenantResponse.json() : null;
 
           iframe.contentWindow.postMessage(
             {
@@ -281,16 +355,21 @@
               employee: employeeData,
               tenant: tenantData,
             },
-            "*",
+            "*"
           );
 
-          statusMsg.className = "status";
-          statusMsg.textContent =
-            "Loaded: " + employeeData.first_name + " " + employeeData.last_name;
+          setStatus(
+            "success",
+            `Loaded: ${employeeData.first_name} ${employeeData.last_name}`,
+            "Click Download PDF to generate the ID card."
+          );
+
         } catch (error) {
-          statusMsg.textContent =
-            "Cannot connect to server. Is the backend running?";
-          resetCard();
+          resetCard(
+            "Connection Error",
+            "Cannot reach the server. Please check your connection or contact IT support.",
+            "error"
+          );
         } finally {
           setLoading(false);
         }
@@ -299,9 +378,10 @@
       // ── DOWNLOAD PDF ────────────────────────────────────────────
       btnDownload.addEventListener("click", async function () {
         if (!currentEmployeeData) {
-          statusMsg.textContent = "Please load an employee first.";
+          setStatus("warning", "No Employee Loaded", "Please load an employee first.");
           return;
         }
+
         const baseUrl =
           window.location.protocol === "https:"
             ? "https://api.idcardgen.wms.cmatrixinc.com"
@@ -310,23 +390,23 @@
         setLoading(true, "Generating PDF...");
 
         try {
-          console.log("groupofcompany:", currentEmployeeData.groupofcompany);
           const response = await fetch(
-            `${baseUrl}/api/v1/tenant/eqisi/generate-pdf`,
+            `${baseUrl}/api/v1/generate-pdf`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 employee: currentEmployeeData,
-                html_with_state:
-                  iframe.contentWindow.document.documentElement.outerHTML,
               }),
-            },
+            }
           );
 
           if (!response.ok) {
-            const error = await response.text();
-            statusMsg.textContent = "PDF generation failed. Please try again.";
+            setStatus(
+              "error",
+              "PDF Generation Failed",
+              "Failed to generate ID card. If this persists, contact your administrator."
+            );
             return;
           }
 
@@ -341,10 +421,18 @@
           a.click();
           URL.revokeObjectURL(url);
 
-          statusMsg.textContent = "PDF downloaded successfully.";
+          setStatus(
+            "success",
+            "ID Card Downloaded",
+            `ID card for ${currentEmployeeData.last_name} downloaded successfully.`
+          );
+
         } catch (error) {
-          statusMsg.textContent =
-            "Cannot connect to server. Is the backend running?";
+          setStatus(
+            "error",
+            "Connection Error",
+            "Cannot reach the server. Please check your connection or contact IT support."
+          );
         } finally {
           setLoading(false);
         }

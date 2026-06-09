@@ -20,6 +20,7 @@ class EmployeeData(BaseModel):
     address_line3: str
     emergency_contact: EmergencyContact
     groupofcompany: Optional[str] = None
+    id_control_no: Optional[str] = None
 
 # Signatory nested model
 class Signatory(BaseModel):
