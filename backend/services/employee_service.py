@@ -13,7 +13,7 @@ def normalize_employee(raw: dict) -> EmployeeData:
     
     middle_initial = middle_name[0] if middle_name else None
     
-    address_line3 = f"{raw.get('ecurtown', '')} {raw.get('ecurprov', '')}".strip()
+    address_line3 = f"{raw.get('ecurtown') or ''} {raw.get('ecurprov') or ''}".strip()
 
     return EmployeeData(
          id_number=str(raw["empidno"]),
@@ -24,8 +24,8 @@ def normalize_employee(raw: dict) -> EmployeeData:
         position=raw.get("eposition", ""),
         photo_url=None,
         groupofcompany=raw.get("groupofcompany", ""),
-        address_line1=raw.get("ecurlotno", ""),
-        address_line2=raw.get("ecurbrgy", ""),
+        address_line1=raw.get("ecurlotno") or "",
+        address_line2=raw.get("ecurbrgy") or "",
         address_line3=address_line3,
         emergency_contact=EmergencyContact(
         name=raw.get("eincasename", ""),
