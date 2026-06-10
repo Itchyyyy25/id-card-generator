@@ -103,6 +103,16 @@ if (nameEl) nameEl.textContent = fullName;
     const nameEl = document.getElementById('display-full-name');
     if (nameEl) nameEl.textContent = fullName;
     
+        const tempNotice = document.getElementById('temp-notice');
+        if (tempNotice) {
+            if (appState.employee.is_temporary && appState.employee.contract_end_date) {
+                tempNotice.style.display = 'block';
+                tempNotice.innerHTML = `TEMPORARY ID ONLY VALID UNTIL<br>${appState.employee.contract_end_date}`;
+            } else {
+                tempNotice.style.display = 'none';
+            }
+        }
+
     // STEP 2: inject image sources
     const imageFields = document.querySelectorAll('[data-src]');
     

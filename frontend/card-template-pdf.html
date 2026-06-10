@@ -107,7 +107,14 @@
             </div>
         </div>
 
-       
+            <div style="flex: 1;">
+                {% if employee.is_temporary and employee.contract_end_date %}
+                <div style="color: red; font-weight: bold; text-align: center; padding: 2mm 1mm; padding-top: 5mm;">
+                    <p style="font-size: 8pt; margin: 0;">TEMPORARY ID ONLY VALID UNTIL</p>
+                    <p style="font-size: 8pt; margin: 0;">{{ employee.contract_end_date }}</p>
+                </div>
+                {% endif %}
+            </div>
 
         <div style="flex: 1;"></div>
 

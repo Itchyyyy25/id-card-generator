@@ -25,6 +25,8 @@ const appState = {
         address_line1: 'ADDRESS LINE 1',
         address_line2: 'ADDRESS LINE 2',
         address_line3: 'CITY PROVINCE',
+        is_temporary: false,
+        contract_end_date: null,
         emergency_contact: {
         name: 'CONTACT NAME',
         number: '09000000000'
@@ -50,6 +52,8 @@ const defaultEmployeeState = {
     address_line1: 'ADDRESS LINE 1',
     address_line2: 'ADDRESS LINE 2',
     address_line3: 'CITY PROVINCE',
+    is_temporary: false,
+    contract_end_date: null,
     emergency_contact: {
         name: 'CONTACT NAME',
         number: '09000000000'
