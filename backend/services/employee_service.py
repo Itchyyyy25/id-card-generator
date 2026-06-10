@@ -34,6 +34,7 @@ def normalize_employee(raw: dict) -> EmployeeData:
         suffix=raw.get("eothername") or None,
         position=raw.get("eposition", ""),
         photo_url=None,
+        hr_rec_image=raw.get("hr_rec_image") or None,
         is_temporary=is_temporary,
         contract_end_date=contract_end_date,
         groupofcompany=raw.get("groupofcompany", ""),

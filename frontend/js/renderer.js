@@ -119,8 +119,10 @@ if (nameEl) nameEl.textContent = fullName;
     imageFields.forEach(function(element) {
         const path = element.getAttribute('data-src');
         const value = resolvePath(appState, path);
-        
-        if (value !== null && value !== undefined) {
+
+        if (path === 'employee.hr_rec_image') {
+            element.src = value || appState.employee.photo_url || 'assets/images/placeholder.png';
+        } else if (value !== null && value !== undefined) {
             element.src = value;
         }
     });

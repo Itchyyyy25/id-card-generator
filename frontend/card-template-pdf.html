@@ -85,7 +85,7 @@
             </div>
                 <div class="photo-box">
                     {% if not hide_photo %}
-                    <img src="{{ employee.photo_url or 'assets/images/placeholder.png' }}">
+                    <img src="{{ employee.hr_rec_image or employee.photo_url or 'assets/images/placeholder.png' }}">
                     {% endif %}
                 </div>
         </div>

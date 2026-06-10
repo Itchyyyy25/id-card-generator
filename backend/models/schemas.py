@@ -15,6 +15,7 @@ class EmployeeData(BaseModel):
     suffix: Optional[str] = None
     position: str
     photo_url: Optional[str] = None
+    hr_rec_image: Optional[str] = None
     address_line1: str
     address_line2: str
     address_line3: str
