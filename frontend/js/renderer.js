@@ -107,7 +107,7 @@ if (nameEl) nameEl.textContent = fullName;
         if (tempNotice) {
             if (appState.employee.is_temporary && appState.employee.contract_end_date) {
                 tempNotice.style.display = 'block';
-                tempNotice.innerHTML = `TEMPORARY ID ONLY VALID UNTIL<br>${appState.employee.contract_end_date}`;
+                tempNotice.innerHTML = `TEMPORARY ID ONLY<br>VALID UNTIL ${appState.employee.contract_end_date}`;
             } else {
                 tempNotice.style.display = 'none';
             }

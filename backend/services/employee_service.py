@@ -3,15 +3,25 @@ import os
 import httpx
 from dotenv import load_dotenv
 from models.schemas import EmployeeData, EmergencyContact
+from datetime import datetime
 
 load_dotenv()
 
 EMPLOYEE_API_URL = os.getenv("EMPLOYEE_API_URL")
 
+def format_contract_date(date_str: str) -> str:
+    if not date_str:
+        return None
+    try:
+        dt = datetime.strptime(date_str, "%Y-%m-%d")
+        return dt.strftime("%B %d, %Y").upper()
+    except ValueError:
+        return date_str
+
 def normalize_employee(raw: dict) -> EmployeeData:
     estatus = raw.get("estatus", "")
     is_temporary = estatus in ["FIXED TERM", "SHORT TERM"]
-    contract_end_date = raw.get("short_term_enddate") or None if is_temporary else None
+    contract_end_date = format_contract_date(raw.get("short_term_enddate")) if is_temporary else None
     middle_name = raw.get("emiddlename", "")
     middle_initial = middle_name[0] if middle_name else None
     address_line3 = f"{raw.get('ecurtown') or ''} {raw.get('ecurprov') or ''}".strip()
@@ -36,6 +46,7 @@ def normalize_employee(raw: dict) -> EmployeeData:
             number=raw.get("eincasetel", "")
         )
     )
+
 
 async def get_employee(employee_id: str, tenant_id: str) -> EmployeeData:
     try:
