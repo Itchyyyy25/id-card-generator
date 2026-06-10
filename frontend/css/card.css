@@ -92,12 +92,15 @@ flex-direction: column;
   height: 22mm;
   border: 0.3mm solid #000;
   box-sizing: border-box;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .photo-box img {
-      width: 22mm;
-      height: 22mm;
-      object-fit: cover;   
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
 
