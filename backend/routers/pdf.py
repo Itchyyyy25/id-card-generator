@@ -38,8 +38,8 @@ async def create_pdf(payload: PDFRequest):
     try:
         pdf_bytes = await generate_pdf(
             html_content=html_content,
-            width_mm=133.6,
-            height_mm=102.4,
+            width_mm=136.6,
+            height_mm=105.4,
             base_url=base_url
         )
     except Exception as e:

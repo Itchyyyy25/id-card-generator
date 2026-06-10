@@ -9,11 +9,12 @@
   border-style:double;
 }
 html, body {
-    width: 133.6mm;
-    height: 102.4mm;
+    width: 136.6mm;
+    height: 105.4mm;
     overflow: hidden;
     margin: 0;
 }
+
 
 #card-front .emp-value,#card-back .emp-value {
     font-size: 8pt;
