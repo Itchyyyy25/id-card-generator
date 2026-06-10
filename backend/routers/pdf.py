@@ -30,7 +30,8 @@ async def create_pdf(payload: PDFRequest):
     html_content = template.render(
         tenant=tenant,
         employee=payload.employee,
-        control_number=control_number
+        control_number=control_number,
+        hide_photo=payload.hide_photo
     )
 
     base_url = f"file:///{FRONTEND_DIR.replace(os.sep, '/')}/"

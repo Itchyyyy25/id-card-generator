@@ -376,67 +376,110 @@
       });
 
       // ── DOWNLOAD PDF ────────────────────────────────────────────
-      btnDownload.addEventListener("click", async function () {
-        if (!currentEmployeeData) {
-          setStatus("warning", "No Employee Loaded", "Please load an employee first.");
-          return;
-        }
+     btnDownload.addEventListener("click", async function () {
+  if (!currentEmployeeData) {
+    setStatus("warning", "No Employee Loaded", "Please load an employee first.");
+    return;
+  }
 
-        const baseUrl =
-          window.location.protocol === "https:"
-            ? "https://api.idcardgen.wms.cmatrixinc.com"
-            : "http://localhost:8000";
+  // --- Dialog ---
+  const dialog = document.createElement("div");
+  dialog.innerHTML = `
+    <div style="
+        position:fixed; inset:0; background:rgba(0,0,0,0.5);
+        display:flex; align-items:center; justify-content:center; z-index:9999;">
+      <div style="
+          background:#fff; border-radius:8px; padding:24px; width:300px;
+          box-shadow:0 4px 20px rgba(0,0,0,0.3); font-family:sans-serif;">
+        <p style="font-weight:bold; font-size:14px; margin:0 0 8px;">Download PDF</p>
+        <p style="font-size:13px; color:#444; margin:0 0 20px;">Include employee photo?</p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button id="dl-with-photo" style="
+              padding:10px; background:#1a6e3c; color:#fff;
+              border:none; border-radius:6px; cursor:pointer; font-size:13px;">
+            With Photo
+          </button>
+          <button id="dl-without-photo" style="
+              padding:10px; background:#f0f0f0; color:#333;
+              border:none; border-radius:6px; cursor:pointer; font-size:13px;">
+            Without Photo (blank box)
+          </button>
+          <button id="dl-cancel" style="
+              padding:8px; background:none; color:#888;
+              border:none; cursor:pointer; font-size:12px;">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(dialog);
 
-        setLoading(true, "Generating PDF...");
+  // --- Wait for user choice ---
+  const hidePhoto = await new Promise((resolve) => {
+    document.getElementById("dl-with-photo").addEventListener("click", () => resolve(false));
+    document.getElementById("dl-without-photo").addEventListener("click", () => resolve(true));
+    document.getElementById("dl-cancel").addEventListener("click", () => resolve(null));
+  });
 
-        try {
-          const response = await fetch(
-            `${baseUrl}/api/v1/generate-pdf`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                employee: currentEmployeeData,
-              }),
-            }
-          );
+  document.body.removeChild(dialog);
 
-          if (!response.ok) {
-            setStatus(
-              "error",
-              "PDF Generation Failed",
-              "Failed to generate ID card. If this persists, contact your administrator."
-            );
-            return;
-          }
+  if (hidePhoto === null) return; // user cancelled
 
-          const controlNumber = response.headers.get("X-Control-Number");
-          const last4 = controlNumber ? controlNumber.slice(-4) : "0000";
-          const filename = `id-card-${currentEmployeeData.last_name}-${currentEmployeeData.id_number}-${last4}.pdf`;
-          const blob = await response.blob();
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = filename;
-          a.click();
-          URL.revokeObjectURL(url);
+  // --- Same fetch logic as before, hide_photo added to body ---
+  const baseUrl =
+    window.location.protocol === "https:"
+      ? "https://api.idcardgen.wms.cmatrixinc.com"
+      : "http://localhost:8000";
 
-          setStatus(
-            "success",
-            "ID Card Downloaded",
-            `ID card for ${currentEmployeeData.last_name} downloaded successfully.`
-          );
+  setLoading(true, "Generating PDF...");
 
-        } catch (error) {
-          setStatus(
-            "error",
-            "Connection Error",
-            "Cannot reach the server. Please check your connection or contact IT support."
-          );
-        } finally {
-          setLoading(false);
-        }
-      });
+  try {
+    const response = await fetch(`${baseUrl}/api/v1/generate-pdf`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        employee: currentEmployeeData,
+        hide_photo: hidePhoto,
+      }),
+    });
+
+    if (!response.ok) {
+      setStatus(
+        "error",
+        "PDF Generation Failed",
+        "Failed to generate ID card. If this persists, contact your administrator."
+      );
+      return;
+    }
+
+    const controlNumber = response.headers.get("X-Control-Number");
+    const last4 = controlNumber ? controlNumber.slice(-4) : "0000";
+    const filename = `id-card-${currentEmployeeData.last_name}-${currentEmployeeData.id_number}-${last4}.pdf`;
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    setStatus(
+      "success",
+      "ID Card Downloaded",
+      `ID card for ${currentEmployeeData.last_name} downloaded successfully.`
+    );
+
+  } catch (error) {
+    setStatus(
+      "error",
+      "Connection Error",
+      "Cannot reach the server. Please check your connection or contact IT support."
+    );
+  } finally {
+    setLoading(false);
+  }
+});
     </script>
   </body>
 </html>

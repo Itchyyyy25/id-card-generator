@@ -43,5 +43,5 @@ class TenantConfig(BaseModel):
 
 # PDF request — frontend only sends employee data now
 class PDFRequest(BaseModel):
-    employee: Optional[EmployeeData] = None
-    html_with_state: Optional[str] = None
+    employee: EmployeeData
+    hide_photo: bool = False

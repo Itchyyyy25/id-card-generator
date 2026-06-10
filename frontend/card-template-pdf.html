@@ -83,9 +83,11 @@
                 <hr>
                 <span>Employee No.</span>
             </div>
-            <div class="photo-box">
-                <img src="{{ employee.photo_url or 'assets/images/placeholder.png' }}">
-            </div>
+                <div class="photo-box">
+                    {% if not hide_photo %}
+                    <img src="{{ employee.photo_url or 'assets/images/placeholder.png' }}">
+                    {% endif %}
+                </div>
         </div>
 
         <div class="card-info">

@@ -90,9 +90,8 @@ flex-direction: column;
 #card-front .photo-box {
   width: 22mm;
   height: 22mm;
-  border: none;
-  box-shadow: 0 0 0 0.2px #000;
-  
+  border: 0.3mm solid #000;
+  box-sizing: border-box;
 }
 
 .photo-box img {
