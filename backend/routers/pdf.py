@@ -20,7 +20,10 @@ jinja_env = Environment(loader=FileSystemLoader(FRONTEND_DIR))
 async def create_pdf(payload: PDFRequest):
 
     try:
-        tenant = await get_tenant_for_company(payload.employee.groupofcompany)
+        tenant = await get_tenant_for_company(
+            payload.employee.groupofcompany,
+            met_see=payload.employee.met_see
+        )
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"Tenant resolution failed: {str(e)}")
 

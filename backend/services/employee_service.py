@@ -45,7 +45,8 @@ def normalize_employee(raw: dict) -> EmployeeData:
         emergency_contact=EmergencyContact(
             name=raw.get("eincasename", ""),
             number=raw.get("eincasetel", "")
-        )
+        ),
+        met_see=raw.get("met_see") or None,
     )
 
 

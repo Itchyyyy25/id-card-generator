@@ -24,6 +24,7 @@ class EmployeeData(BaseModel):
     id_control_no: Optional[str] = None
     contract_end_date: Optional[str] = None
     is_temporary: Optional[bool] = False
+    met_see: Optional[str] = None
 
 # Signatory nested model
 class Signatory(BaseModel):

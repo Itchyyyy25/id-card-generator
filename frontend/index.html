@@ -344,9 +344,13 @@
           const employeeData = await response.json();
           currentEmployeeData = employeeData;
 
-          const tenantResponse = await fetch(
-            `${baseUrl}/api/v1/tenant/eqisi/resolve-tenant?company=${encodeURIComponent(employeeData.groupofcompany)}`
-          );
+              const metSeeParam = employeeData.met_see
+                  ? `&met_see=${encodeURIComponent(employeeData.met_see)}`
+                  : "";
+
+              const tenantResponse = await fetch(
+                  `${baseUrl}/api/v1/tenant/eqisi/resolve-tenant?company=${encodeURIComponent(employeeData.groupofcompany)}${metSeeParam}`
+              );  
           const tenantData = tenantResponse.ok ? await tenantResponse.json() : null;
 
           iframe.contentWindow.postMessage(

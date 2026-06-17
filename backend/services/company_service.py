@@ -17,12 +17,10 @@ def load_aliases() -> dict:
             return json.load(f)
     return {}
 
-async def get_company_by_name(company_name: str) -> dict:
+async def get_company_by_name(company_name: str, met_see: str = None) -> dict:
+    print("get_company_by_name CALLED — company_name:", repr(company_name), "| met_see:", repr(met_see))
     aliases = load_aliases()
-    print("ALIASES LOADED:", aliases)
-    print("ORIGINAL NAME:", company_name)
     resolved_name = aliases.get(company_name, company_name)
-    print("RESOLVED NAME:", resolved_name)
 
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
@@ -30,15 +28,23 @@ async def get_company_by_name(company_name: str) -> dict:
             response.raise_for_status()
             raw_response = json.loads(response.content.decode('utf-8'))
             companies = raw_response if isinstance(raw_response, list) else raw_response.get("data", [])
-            print("TOTAL COMPANIES:", len(companies))
-            print("LOOKING FOR:", resolved_name)
-            print("SAMPLE company_name_con_x VALUES:", [c.get("company_name_con_x") for c in companies[:5]])
+            print("COMPANY API RESPONSE COUNT:", len(companies), "| FIRST ITEM KEYS:", list(companies[0].keys()) if companies else "EMPTY")
     except Exception as e:
         raise Exception(f"Failed to reach company API: {str(e)}")
+
+    if met_see:
+        print("MET_SEE VALUE:", repr(met_see))
+        print("SAMPLE company FIELD VALUES:", [c.get("company") for c in companies[:10]])
+        match = next(
+            (c for c in companies if c.get("company") == met_see),
+            None
+        )
+        print("MET_SEE MATCH:", match)
+        if match:
+            return match
 
     match = next(
         (c for c in companies if c.get("company_name_con_x") == resolved_name),
         None
     )
-    print("MATCH FOUND:", match)
     return match
