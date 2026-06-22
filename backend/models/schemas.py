@@ -15,11 +15,16 @@ class EmployeeData(BaseModel):
     suffix: Optional[str] = None
     position: str
     photo_url: Optional[str] = None
+    hr_rec_image: Optional[str] = None
     address_line1: str
     address_line2: str
     address_line3: str
     emergency_contact: EmergencyContact
     groupofcompany: Optional[str] = None
+    id_control_no: Optional[str] = None
+    contract_end_date: Optional[str] = None
+    is_temporary: Optional[bool] = False
+    met_see: Optional[str] = None
 
 # Signatory nested model
 class Signatory(BaseModel):
@@ -41,3 +46,4 @@ class TenantConfig(BaseModel):
 # PDF request — frontend only sends employee data now
 class PDFRequest(BaseModel):
     employee: EmployeeData
+    hide_photo: bool = False

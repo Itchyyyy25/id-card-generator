@@ -1,334 +1,489 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EQISI ID Card Generator</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ID Card Generator</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        
-        body {
-            font-family: Arial, sans-serif;
-            background: #f0f0f0;
-            padding: 20px;
-            overflow-x: hidden;
-        }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-        .shell {
-            max-width: 2000px;    /* was "auto" which is invalid */
-            width: 100%;
-            margin: 0 auto;
-            text-align: center;
-        }
+      body {
+        font-family: Arial, sans-serif;
+        background: #f0f0f0;
+        padding: 20px;
+        overflow-x: hidden;
+      }
 
-        h1 {
-            font-size: 18px;
-            margin-bottom: 20px;
-            color: #333;
-        }
+      .shell {
+        max-width: 2000px;
+        width: 100%;
+        margin: 0 auto;
+        text-align: center;
+      }
 
-        .controls {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            align-items: center;
-            justify-content: center;
-        }
+      h1 {
+        font-size: 18px;
+        margin-bottom: 20px;
+        color: #333;
+      }
 
-        .controls input {
-            padding: 8px 12px;
-            font-size: 14px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            width: 200px;
-        }
+      .controls {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        align-items: center;
+        justify-content: center;
+      }
 
-        .controls button {
-            padding: 8px 16px;
-            font-size: 14px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            background: #0F172A;
-            color: #fff;
-        }
+      .controls input {
+        padding: 8px 12px;
+        font-size: 14px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        width: 200px;
+        display: none;
+      }
 
-        .controls button:hover {
-            background: #1E293B;
-        }
+      .controls button {
+        padding: 8px 16px;
+        font-size: 14px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        background: #0f172a;
+        color: #fff;
+      }
 
-        #btn-download {
-            background: #166534;
-        }
+      .controls button:first-of-type {
+        display: none;
+      }
 
-        #btn-download:hover {
-            background: #15803D;
-        }
+      .controls button:hover {
+        background: #1e293b;
+      }
 
-                .preview-area {
-            display: flex;
-            justify-content: center;
-            height: 620px;
-            overflow: visible;
-        }
+      #btn-download {
+        background: #166534;
+      }
 
-        /* 
-            The iframe shows the card at 3.5x scale.
-            Card is 53.98mm wide. At 96dpi that is ~204px.
-            At 3.5x scale the card renders at ~714px wide.
-            We size the iframe to contain it.
-        */
-            .card-frame {
-            width: 530px;
-            height: 400px;
-            border: none;
-            transform: scale(1.5);
-            transform-origin: top center;
-        }
+      #btn-download:hover {
+        background: #15803d;
+      }
 
+      .preview-area {
+        display: flex;
+        justify-content: center;
+        height: 620px;
+        overflow: visible;
+      }
 
-        .status {
-            font-size: 13px;
-            color: #666;
-            margin-top: 10px;
-        }
-         .loading-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.4);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-        }
+      .card-frame {
+        width: 530px;
+        height: 400px;
+        border: none;
+        transform: scale(1.5);
+        transform-origin: top center;
+      }
 
-        .loading-overlay.active {
-            display: flex;
-        }
+      .notification {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 4px;
+        border-left: 4px solid;
+        margin: 10px auto;
+        max-width: 600px;
+        text-align: left;
+        font-size: 13px;
+      }
 
-        .loading-box {
-            background: #1a1a1a;
-            border-radius: 12px;
-            padding: 24px 32px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 12px;
-        }
+      .notification.info {
+        background: #eff6ff;
+        border-color: #3b82f6;
+        color: #1e40af;
+      }
 
-        .loading-box .spinner {
-            width: 32px;
-            height: 32px;
-            border: 3px solid #555;
-            border-top-color: #fff;
-            border-radius: 50%;
-            animation: spin 0.7s linear infinite;
-        }
+      .notification.success {
+        background: #f0fdf4;
+        border-color: #22c55e;
+        color: #166534;
+      }
 
-        .loading-box p {
-            color: #fff;
-            font-size: 14px;
-            margin: 0;
-        }
+      .notification.error {
+        background: #fef2f2;
+        border-color: #ef4444;
+        color: #991b1b;
+      }
 
-        @keyframes spin {
-            to { transform: rotate(360deg); }
+      .notification.warning {
+        background: #fffbeb;
+        border-color: #f59e0b;
+        color: #92400e;
+      }
+
+      .notification-icon {
+        font-size: 15px;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .notification-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .notification-title {
+        font-weight: bold;
+        font-size: 13px;
+      }
+
+      .notification-message {
+        font-size: 12px;
+        opacity: 0.85;
+      }
+
+      .loading-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .loading-overlay.active {
+        display: flex;
+      }
+
+      .loading-box {
+        background: #1a1a1a;
+        border-radius: 12px;
+        padding: 24px 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .loading-box .spinner {
+        width: 32px;
+        height: 32px;
+        border: 3px solid #555;
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+
+      .loading-box p {
+        color: #fff;
+        font-size: 14px;
+        margin: 0;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
         }
+      }
     </style>
-</head>
-<body>
-        <div class="loading-overlay" id="loading-overlay">
-        <div class="loading-box">
-            <div class="spinner"></div>
-            <p id="loading-message">Loading...</p>
-        </div>
+  </head>
+  <body>
+    <div class="loading-overlay" id="loading-overlay">
+      <div class="loading-box">
+        <div class="spinner"></div>
+        <p id="loading-message">Loading...</p>
+      </div>
     </div>
+
     <div class="shell">
-        <h1>ID Card Generator</h1>
+      <h1>ID Card Generator</h1>
 
-        <div class="controls">
-            <input 
-                type="text" 
-                id="input-employee-id" 
-                placeholder="Enter Employee ID"
-            >
-            <button id="btn-fetch">Load Employee</button>
-            <button id="btn-download">Download PDF</button>
-        </div>
+      <div class="controls">
+        <input
+          type="text"
+          id="input-employee-id"
+          placeholder="Enter Employee ID"
+        />
+        <button id="btn-fetch">Load Employee</button>
+        <button id="btn-download">Download PDF</button>
+      </div>
 
-        <div class="status" id="status-msg">
-            Showing mock data. Enter an Employee ID and click Load Employee.
+      <div class="notification info" id="status-msg">
+        <span class="notification-icon">ℹ️</span>
+        <div class="notification-text">
+          <span class="notification-title">Sample Card</span>
+          <span class="notification-message">Load an employee to generate an official ID.</span>
         </div>
+      </div>
 
-        <div class="preview-area">
-            <iframe 
-                id="card-preview" 
-                class="card-frame" 
-                src="card-template.html">
-            </iframe>
-        </div>
+      <div class="preview-area">
+        <iframe id="card-preview" class="card-frame" src="card-template.html">
+        </iframe>
+      </div>
     </div>
-    
-  <script>
-    const statusMsg = document.getElementById('status-msg');
-    const btnFetch = document.getElementById('btn-fetch');
-    const btnDownload = document.getElementById('btn-download');
-    const inputId = document.getElementById('input-employee-id');
-    const iframe = document.getElementById('card-preview');
-    const loadingOverlay = document.getElementById('loading-overlay');
-    const loadingMessage = document.getElementById('loading-message');
-    let currentEmployeeData = null;
 
-    // ── URL PARAM AUTO-LOAD ─────────────────────────────────────
-    const params = new URLSearchParams(window.location.search);
-    const empidnoFromUrl = params.get('empidno');
+    <script>
+      const statusMsg = document.getElementById("status-msg");
+      const btnFetch = document.getElementById("btn-fetch");
+      const btnDownload = document.getElementById("btn-download");
+      const inputId = document.getElementById("input-employee-id");
+      const iframe = document.getElementById("card-preview");
+      const loadingOverlay = document.getElementById("loading-overlay");
+      const loadingMessage = document.getElementById("loading-message");
 
-    if (empidnoFromUrl) {
+      let currentEmployeeData = null;
+
+      // ── URL PARAM AUTO-LOAD ─────────────────────────────────────
+      const params = new URLSearchParams(window.location.search);
+      const empidnoFromUrl = params.get("empidno");
+
+      if (empidnoFromUrl) {
         inputId.value = empidnoFromUrl;
-        iframe.addEventListener('load', function() {
-            btnFetch.click();
+        iframe.addEventListener("load", function () {
+          btnFetch.click();
         }, { once: true });
-    }
+      }
 
-    // ── HELPERS ─────────────────────────────────────────────────
-   function setLoading(isLoading, message = 'Loading...') {
-    btnFetch.disabled = isLoading;
-    btnDownload.disabled = isLoading;
-    inputId.disabled = isLoading;
-    if (isLoading) {
-        loadingMessage.textContent = message;
-        loadingOverlay.classList.add('active');
-    } else {
-        loadingOverlay.classList.remove('active');
-    }
-    }
+      // ── HELPERS ─────────────────────────────────────────────────
+      function setLoading(isLoading, message = "Loading...") {
+        btnFetch.disabled = isLoading;
+        btnDownload.disabled = isLoading;
+        inputId.disabled = isLoading;
+        if (isLoading) {
+          loadingMessage.textContent = message;
+          loadingOverlay.classList.add("active");
+        } else {
+          loadingOverlay.classList.remove("active");
+        }
+      }
 
-    function resetCard() {
-    currentEmployeeData = null;
-    statusMsg.className = 'status placeholder-notice';
-    statusMsg.textContent = 'Displaying sample card. Load an employee to generate an official ID.';
-    iframe.contentWindow.postMessage({ type: 'RESET_CARD' }, '*');
-    }
+      function setStatus(type, title, message) {
+        statusMsg.className = `notification ${type}`;
+        const icons = { info: "ℹ️", success: "✅", error: "❌", warning: "⚠️" };
+        statusMsg.innerHTML = `
+          <span class="notification-icon">${icons[type]}</span>
+          <div class="notification-text">
+            <span class="notification-title">${title}</span>
+            <span class="notification-message">${message}</span>
+          </div>
+        `;
+      }
 
-    // ── FETCH EMPLOYEE ──────────────────────────────────────────
-    btnFetch.addEventListener('click', async function() {
+      function resetCard(title = null, message = null, type = "info") {
+        currentEmployeeData = null;
+        if (title) {
+          setStatus(type, title, message);
+        } else {
+          setStatus("info", "Sample Card", "Load an employee to generate an official ID.");
+        }
+        iframe.contentWindow.postMessage({ type: "RESET_CARD" }, "*");
+      }
+
+      // ── FETCH EMPLOYEE ──────────────────────────────────────────
+      btnFetch.addEventListener("click", async function () {
         const employeeId = inputId.value.trim();
+        const baseUrl =
+          window.location.protocol === "https:"
+            ? "https://api.idcardgen.wms.cmatrixinc.com"
+            : "http://localhost:8000";
 
         if (!employeeId) {
-            statusMsg.textContent = 'Please enter an Employee ID.';
-            return;
+          setStatus("warning", "Input Required", "Please enter an Employee ID.");
+          return;
         }
 
         if (!/^\d+$/.test(employeeId)) {
-            statusMsg.textContent = 'Employee ID must be numeric.';
-            return;
+          setStatus("warning", "Invalid Input", "Employee ID must be numeric.");
+          return;
         }
 
-        setLoading(true, 'Loading employee...');
-        
+        setLoading(true, "Loading employee...");
 
         try {
-            const response = await fetch(
-                `http://localhost:8000/api/v1/tenant/eqisi/employee/${employeeId}`
+          const response = await fetch(
+            `${baseUrl}/api/v1/tenant/eqisi/employee/${employeeId}`
+          );
+
+          if (response.status === 404) {
+            resetCard(
+              "Employee Not Found",
+              `No employee found with ID ${employeeId}. Please verify the ID and try again.`,
+              "error"
             );
-
-            if (response.status === 404) {
-                statusMsg.textContent = 'Employee ID ' + employeeId + ' not found.';
-                resetCard();
-                return;
-            }
-
-            if (response.status === 503) {
-                statusMsg.textContent = 'Employee service is unavailable. Please try again.';
-                resetCard();
-                return;
-            }
-
-            if (!response.ok) {
-                statusMsg.textContent = 'Unexpected error. Please try again.';
-                resetCard();
-                return;
-            }
-
-            const employeeData = await response.json();
-            currentEmployeeData = employeeData;
-
-            // Fetch tenant data for preview
-            const tenantResponse = await fetch(
-                `http://localhost:8000/api/v1/tenant/eqisi/resolve-tenant?company=${encodeURIComponent(employeeData.groupofcompany)}`
-            );
-            const tenantData = tenantResponse.ok ? await tenantResponse.json() : null;
-
-            iframe.contentWindow.postMessage({
-                type: 'UPDATE_EMPLOYEE',
-                employee: employeeData,
-                tenant: tenantData
-            }, '*');
-
-            statusMsg.className = 'status';
-            statusMsg.textContent = 'Loaded: ' + employeeData.first_name + ' ' + employeeData.last_name;
-
-        } catch (error) {
-            statusMsg.textContent = 'Cannot connect to server. Is the backend running?';
-            resetCard();
-        } finally {
-            setLoading(false);
-        }
-    });
-
-    // ── DOWNLOAD PDF ────────────────────────────────────────────
-    btnDownload.addEventListener('click', async function() {
-        if (!currentEmployeeData) {
-            statusMsg.textContent = 'Please load an employee first.';
             return;
-        }
+          }
 
-       setLoading(true, 'Generating PDF...');
-        
-
-        try {
-            console.log('groupofcompany:', currentEmployeeData.groupofcompany);
-            const response = await fetch(
-                'http://localhost:8000/api/v1/tenant/eqisi/generate-pdf',
-                {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                   body: JSON.stringify({
-                        employee: currentEmployeeData
-                    })
-                }
+          if (response.status === 503) {
+            resetCard(
+              "Service Unavailable",
+              "Employee records are currently unavailable. Please try again in a few moments.",
+              "warning"
             );
+            return;
+          }
 
-            if (!response.ok) {
-                const error = await response.text();
-                statusMsg.textContent = 'PDF generation failed. Please try again.';
-                return;
-            }
+          if (!response.ok) {
+            resetCard(
+              "Unexpected Error",
+              "An unexpected error occurred. Please try again.",
+              "error"
+            );
+            return;
+          }
 
-            const controlNumber = response.headers.get('X-Control-Number');
-            const last4 = controlNumber ? controlNumber.slice(-4) : '0000';
-            const filename = `id-card-${currentEmployeeData.last_name}-${currentEmployeeData.id_number}-${last4}.pdf`;
-            const blob = await response.blob();
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            a.click();
-            URL.revokeObjectURL(url);
+          const employeeData = await response.json();
+          currentEmployeeData = employeeData;
 
-            statusMsg.textContent = 'PDF downloaded successfully.';
+              const metSeeParam = employeeData.met_see
+                  ? `&met_see=${encodeURIComponent(employeeData.met_see)}`
+                  : "";
+
+              const tenantResponse = await fetch(
+                  `${baseUrl}/api/v1/tenant/eqisi/resolve-tenant?company=${encodeURIComponent(employeeData.groupofcompany)}${metSeeParam}`
+              );  
+          const tenantData = tenantResponse.ok ? await tenantResponse.json() : null;
+
+          iframe.contentWindow.postMessage(
+            {
+              type: "UPDATE_EMPLOYEE",
+              employee: employeeData,
+              tenant: tenantData,
+            },
+            "*"
+          );
+
+          setStatus(
+            "success",
+            `Loaded: ${employeeData.first_name} ${employeeData.last_name}`,
+            "Click Download PDF to generate the ID card."
+          );
 
         } catch (error) {
-            statusMsg.textContent = 'Cannot connect to server. Is the backend running?';
+          resetCard(
+            "Connection Error",
+            "Cannot reach the server. Please check your connection or contact IT support.",
+            "error"
+          );
         } finally {
-            setLoading(false);
+          setLoading(false);
         }
-        
+      });
 
+      // ── DOWNLOAD PDF ────────────────────────────────────────────
+     btnDownload.addEventListener("click", async function () {
+  if (!currentEmployeeData) {
+    setStatus("warning", "No Employee Loaded", "Please load an employee first.");
+    return;
+  }
+
+  // --- Dialog ---
+  const dialog = document.createElement("div");
+  dialog.innerHTML = `
+    <div style="
+        position:fixed; inset:0; background:rgba(0,0,0,0.5);
+        display:flex; align-items:center; justify-content:center; z-index:9999;">
+      <div style="
+          background:#fff; border-radius:8px; padding:24px; width:300px;
+          box-shadow:0 4px 20px rgba(0,0,0,0.3); font-family:sans-serif;">
+        <p style="font-weight:bold; font-size:14px; margin:0 0 8px;">Download PDF</p>
+        <p style="font-size:13px; color:#444; margin:0 0 20px;">Include employee photo?</p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button id="dl-with-photo" style="
+              padding:10px; background:#1a6e3c; color:#fff;
+              border:none; border-radius:6px; cursor:pointer; font-size:13px;">
+            With Photo
+          </button>
+          <button id="dl-without-photo" style="
+              padding:10px; background:#f0f0f0; color:#333;
+              border:none; border-radius:6px; cursor:pointer; font-size:13px;">
+            Without Photo (blank box)
+          </button>
+          <button id="dl-cancel" style="
+              padding:8px; background:none; color:#888;
+              border:none; cursor:pointer; font-size:12px;">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(dialog);
+
+  // --- Wait for user choice ---
+  const hidePhoto = await new Promise((resolve) => {
+    document.getElementById("dl-with-photo").addEventListener("click", () => resolve(false));
+    document.getElementById("dl-without-photo").addEventListener("click", () => resolve(true));
+    document.getElementById("dl-cancel").addEventListener("click", () => resolve(null));
+  });
+
+  document.body.removeChild(dialog);
+
+  if (hidePhoto === null) return; // user cancelled
+
+  // --- Same fetch logic as before, hide_photo added to body ---
+  const baseUrl =
+    window.location.protocol === "https:"
+      ? "https://api.idcardgen.wms.cmatrixinc.com"
+      : "http://localhost:8000";
+
+  setLoading(true, "Generating PDF...");
+
+  try {
+    const response = await fetch(`${baseUrl}/api/v1/generate-pdf`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        employee: currentEmployeeData,
+        hide_photo: hidePhoto,
+      }),
     });
-</script>
-</body>
+
+    if (!response.ok) {
+      setStatus(
+        "error",
+        "PDF Generation Failed",
+        "Failed to generate ID card. If this persists, contact your administrator."
+      );
+      return;
+    }
+
+    const controlNumber = response.headers.get("X-Control-Number");
+    const last4 = controlNumber ? controlNumber.slice(-4) : "0000";
+    const filename = `id-card-${currentEmployeeData.last_name}-${currentEmployeeData.id_number}-${last4}.pdf`;
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    setStatus(
+      "success",
+      "ID Card Downloaded",
+      `ID card for ${currentEmployeeData.last_name} downloaded successfully.`
+    );
+
+  } catch (error) {
+    setStatus(
+      "error",
+      "Connection Error",
+      "Cannot reach the server. Please check your connection or contact IT support."
+    );
+  } finally {
+    setLoading(false);
+  }
+});
+    </script>
+  </body>
 </html>

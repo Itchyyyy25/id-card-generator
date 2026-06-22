@@ -24,8 +24,8 @@ def fix_url(url: str) -> str:
     url = url.replace('https://', 'https://')
     return url
 
-async def get_tenant_for_company(company_name: str) -> TenantConfig:
-    company_data = await get_company_by_name(company_name)
+async def get_tenant_for_company(company_name: str, met_see: str = None) -> TenantConfig:
+    company_data = await get_company_by_name(company_name, met_see=met_see)
     
     if not company_data:
         raise Exception(f"Company not found in API: {company_name}")

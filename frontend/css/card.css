@@ -9,11 +9,18 @@
   border-style:double;
 }
 html, body {
-    width: 133.6mm;
-    height: 102.4mm;
+    width: 132.6mm;
+    height: 105.4mm;
     overflow: hidden;
     margin: 0;
 }
+
+html.pdf-mode, html.pdf-mode body {
+    width: 215.9mm;
+    height: 279.4mm;
+    overflow: visible;
+}
+
 
 #card-front .emp-value,#card-back .emp-value {
     font-size: 8pt;
@@ -55,7 +62,7 @@ line-height: 1.3;
 body {
     display: flex;
     flex-direction: row;
-    gap: 5mm;
+    gap: 1mm;
     padding: 0;
 }
 #card-back {
@@ -89,15 +96,17 @@ flex-direction: column;
 #card-front .photo-box {
   width: 22mm;
   height: 22mm;
-  border: none;
-  box-shadow: 0 0 0 0.2px #000;
-  
+  border: 0.3mm solid #000;
+  box-sizing: border-box;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .photo-box img {
-      width: 22mm;
-      height: 22mm;
-      object-fit: cover;   
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
 

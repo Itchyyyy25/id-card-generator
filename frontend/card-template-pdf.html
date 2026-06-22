@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" class="pdf-mode">
+<head>
+    <meta charset="UTF-8">
+    <title>ID Card</title>
+    <link rel="stylesheet" href="css/card.css">
+    <style>
+        /* WeasyPrint fixes */
+        #card-front, #card-back {
+            display: flex;
+            flex-direction: column;
+        }
+
+        body {
+            width: 215.9mm;
+            height: 279.4mm;
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            justify-content: flex-start;
+            gap: 1mm;
+            padding-top: 3mm;
+            padding-left: 3mm;
+            margin: 0;
+        }
+
+        #card-front .card-signature {
+            padding-top: 3mm;
+            text-align: center;
+        }
+        #card-back .signatory-section {
+            padding-top: 14mm;
+            text-align: center;
+        }
+        #card-back .signature {
+            position: absolute;
+            top: -8mm;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            margin: 0;
+            z-index: 1;
+        }
+        #card-back .signature img {
+            width: 24mm;
+            display: block;
+            margin: 0 auto;
+            position: static;
+            transform: none;
+            mix-blend-mode: multiply;
+        }
+        #card-back .name-block {
+            position: relative;
+            min-height: 8mm;
+            padding-top: 1mm;
+            text-align: center;
+            margin-bottom: 0;
+        }
+
+        #card-back .name-block .emp-value {
+            position: relative;
+            z-index: 2;
+            background: transparent !important;
+            padding: 0;
+        }
+
+        #card-back .signatory-section hr {
+            position: relative;
+            z-index: 3;
+        }
+
+        #card-back .signatory-title {
+            position: relative;
+            z-index: 3;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="card-front">
+        <div class="card-header">
+            <img src="{{ tenant.assets.header_logo_url }}">
+        </div>
+
+        <div class="card-middle">
+            <div class="emp-no-box">
+                <div class="company-logo-box">
+                    <img src="{{ tenant.assets.logo_url }}">
+                </div>
+                <p class="emp-value">{{ employee.id_number }}</p>
+                <hr>
+                <span>Employee No.</span>
+            </div>
+                <div class="photo-box">
+                    {% if not hide_photo %}
+                    <img src="{{ employee.hr_rec_image or employee.photo_url or 'assets/images/placeholder.png' }}">
+                    {% endif %}
+                </div>
+        </div>
+
+        <div class="card-info">
+            <div class="emp-ful-name">
+                <p>Name:</p>
+                <p class="emp-value">
+                    {{ employee.first_name }}
+                    {% if employee.middle_initial %}{{ employee.middle_initial }}.{% endif %}
+                    {{ employee.last_name }}
+                    {% if employee.suffix %}{{ employee.suffix }}{% endif %}
+                </p>
+                <hr>
+            </div>
+
+            <div class="emp-pos">
+                <p>Position:</p>
+                <p class="emp-value">{{ employee.position }}</p>
+                <hr>
+            </div>
+        </div>
+
+            <div style="flex: 1;">
+                {% if employee.is_temporary and employee.contract_end_date %}
+                <div style="color: red; font-weight: bold; text-align: center; padding: 2mm 1mm; padding-top: 5mm;">
+                    <p style="font-size: 8pt; margin: 0;">VALID UNTIL {{ employee.contract_end_date }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+        <div style="flex: 1;"></div>
+
+        <div class="card-signature">
+            <hr>
+            <p>Employee's Signature</p>
+        </div>
+    </div>
+
+    <div id="card-back">
+        <div class="address-section">
+            <p>Home Address:</p>
+            <p class="emp-value">{{ employee.address_line1 or '&nbsp;' }}</p>
+            <hr>
+            <p class="emp-value">{{ employee.address_line2 or '&nbsp;' }}</p>
+            <hr>
+            <p class="emp-value">{{ employee.address_line3 or '&nbsp;' }}</p>
+            <hr>
+        </div>
+
+        <div class="emergency-section">
+            <p>In Case of Emergency, Please Notify:</p>
+            <div class="emergency-name">
+                <p>Name:</p>
+                <p class="emp-value">{{ employee.emergency_contact.name or '&nbsp;' }}</p>
+                <hr>
+            </div>
+            <p>Contact No:</p>
+            <div class="emergency-number">
+                <p class="emp-value">{{ employee.emergency_contact.number or '&nbsp;' }}</p>
+                <hr>
+            </div>
+        </div>
+
+        <p class="card-message">
+            This card remains the property of the company and must be surrendered upon resignation.
+        </p>
+
+        <div style="flex: 1;"></div>
+
+        <div class="signatory-section">
+            <div class="name-block">
+                <div class="signature">
+                    <img src="{{ tenant.signatory.signature_url or 'assets/images/signature.png' }}">
+                </div>
+                <p class="emp-value">{{ tenant.signatory.name }}</p>
+             <hr>
+            <p class="signatory-title">{{ tenant.signatory.title }}</p>
+            </div>
+           
+        </div>
+
+        <p class="control-number">{{ control_number }}</p>
+    </div>
+
+</body>
+</html>

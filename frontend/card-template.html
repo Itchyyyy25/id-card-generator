@@ -25,7 +25,7 @@
                  <span>Employee No.</span>
             </div>
             <div class="photo-box">
-                <img data-src="employee.photo_url" src="assets/images/placeholder.png">
+                <img data-src="employee.hr_rec_image" src="assets/images/placeholder.png">
             </div>   
         </div>
     <div class="card-info">
@@ -48,13 +48,12 @@
                     <p class="emp-value" data-field="employee.position">
                     JANITOR
                     </p>
-                    <hr>
-                   
-                
-                
+                    <hr>   
             </div>
-         
     </div>
+            <p id="temp-notice" style="color: red; font-weight: bold; font-size: 8pt; text-align: center; padding: 1mm; display: none; padding-top: 5mm;">
+                TEMPORARY ID ONLY VALID UNTIL
+            </p>
             <div class="card-signature">                  
                     <hr>
                     <p>
@@ -133,7 +132,7 @@
             Authorized Signatory
         </p> 
        </div>
-        <p class="control-number" data-field="control_number">000000000000</p>
+        <p class="control-number">000000000000</p>
     </div>
    
     <script src="js/state.js"></script>
@@ -147,9 +146,10 @@
             }
             renderCard();
         }
-         if (event.data && event.data.type === 'RESET_CARD') {
-        appState.employee = { ...defaultEmployeeState };
-        renderCard();
+        if (event.data && event.data.type === 'RESET_CARD') {
+            appState.employee = { ...defaultEmployeeState };
+            appState.tenant = { ...defaultTenantState };
+            renderCard();
 }
     });
 </script>
