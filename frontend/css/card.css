@@ -15,6 +15,12 @@ html, body {
     margin: 0;
 }
 
+html.pdf-mode, html.pdf-mode body {
+    width: 215.9mm;
+    height: 279.4mm;
+    overflow: visible;
+}
+
 
 #card-front .emp-value,#card-back .emp-value {
     font-size: 8pt;
