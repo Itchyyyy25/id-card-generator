@@ -47,4 +47,9 @@ async def get_company_by_name(company_name: str, met_see: str = None) -> dict:
         (c for c in companies if c.get("company_name_con_x") == resolved_name),
         None
     )
+    if match is None:
+        match = next(
+            (c for c in companies if c.get("company") == resolved_name),
+            None
+        )
     return match

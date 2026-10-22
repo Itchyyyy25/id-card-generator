@@ -21,7 +21,8 @@ def fix_url(url: str) -> str:
         return ""
     url = url.replace('\\/', '/')
     url = url.replace('https:://', 'https://')
-    url = url.replace('https://', 'https://')
+    if url.startswith('/'):
+        url = 'https://cmiitdept.com' + url
     return url
 
 async def get_tenant_for_company(company_name: str, met_see: str = None) -> TenantConfig:
