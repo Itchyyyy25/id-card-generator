@@ -3,7 +3,7 @@ from fastapi.responses import StreamingResponse
 from models.schemas import PDFRequest
 from services.pdf_service import generate_pdf
 from services.tenant_service import get_tenant_for_company
-from datetime import datetime
+from services.validation_service import find_missing_fields
 from jinja2 import Environment, FileSystemLoader
 import io
 import os
@@ -16,6 +16,13 @@ FRONTEND_DIR = os.path.abspath(
 
 jinja_env = Environment(loader=FileSystemLoader(FRONTEND_DIR))
 
+# ── PVC card size (portrait, matches the printer's "CR-80" paper: 54 x 114 mm) ──
+# Single source of truth for the PDF page size. Each card (front, back)
+# is exactly one page of this size.
+CARD_WIDTH_MM = 54.0
+CARD_HEIGHT_MM = 114.0
+
+
 @router.post("/api/v1/generate-pdf")
 async def create_pdf(payload: PDFRequest):
 
@@ -27,6 +34,18 @@ async def create_pdf(payload: PDFRequest):
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"Tenant resolution failed: {str(e)}")
 
+    # PVC cards cannot be corrected after printing, so refuse to generate
+    # anything that is incomplete (employee record or company record).
+    missing = find_missing_fields(payload.employee, tenant)
+    if missing:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "message": "Cannot generate ID card: required information is missing.",
+                "missing": missing,
+            },
+        )
+
     control_number = payload.employee.id_control_no or ""
 
     template = jinja_env.get_template("card-template-pdf.html")
@@ -34,7 +53,6 @@ async def create_pdf(payload: PDFRequest):
         tenant=tenant,
         employee=payload.employee,
         control_number=control_number,
-        hide_photo=payload.hide_photo
     )
 
     base_url = f"file:///{FRONTEND_DIR.replace(os.sep, '/')}/"
@@ -42,8 +60,8 @@ async def create_pdf(payload: PDFRequest):
     try:
         pdf_bytes = await generate_pdf(
             html_content=html_content,
-            width_mm=215.9,
-            height_mm=279.4,
+            width_mm=CARD_WIDTH_MM,
+            height_mm=CARD_HEIGHT_MM,
             base_url=base_url
         )
     except Exception as e:

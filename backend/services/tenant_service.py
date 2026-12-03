@@ -32,14 +32,14 @@ async def get_tenant_for_company(company_name: str, met_see: str = None) -> Tena
         raise Exception(f"Company not found in API: {company_name}")
 
     return TenantConfig(
-        display_name=company_data.get("company_name_con_x", ""),
+        display_name=company_data.get("company_name_con_x") or "",
         assets=TenantAssets(
-            header_logo_url=fix_url(company_data.get("header", "")),
-            logo_url=fix_url(company_data.get("company_id_logo", ""))
+            header_logo_url=fix_url(company_data.get("header") or ""),
+            logo_url=fix_url(company_data.get("company_id_logo") or "")
         ),
         signatory=Signatory(
-            name=company_data.get("signatory", "JOHN DOE"),
+            name=company_data.get("signatory") or "",
             title="Authorized Signatory",
-            signature_url=fix_url(company_data.get("signatory_esig", ""))
+            signature_url=fix_url(company_data.get("signatory_esig") or "")
         )
     )
