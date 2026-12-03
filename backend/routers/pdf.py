@@ -16,35 +16,39 @@ FRONTEND_DIR = os.path.abspath(
 
 jinja_env = Environment(loader=FileSystemLoader(FRONTEND_DIR))
 
-# ── PVC card size (portrait, matches the printer's "CR-80" paper: 54 x 114 mm) ──
-# Single source of truth for the PDF page size. Each card (front, back)
-# is exactly one page of this size.
+# ── PVC card size (portrait, 54 x 86 mm) ────────────────────────
+# Single source of truth for the PDF. Each card (front, back) is exactly
+# one page of this size. Applied by services/pdf_service.py.
 CARD_WIDTH_MM = 54.0
-CARD_HEIGHT_MM = 114.0
+CARD_HEIGHT_MM = 86.0
+
+
+async def _resolve_tenant(employee):
+    try:
+        return await get_tenant_for_company(
+            employee.groupofcompany,
+            met_see=employee.met_see
+        )
+    except Exception as e:
+        raise HTTPException(status_code=404, detail=f"Tenant resolution failed: {str(e)}")
+
+
+@router.post("/api/v1/validate-card")
+async def validate_card(payload: PDFRequest):
+    """Tells the frontend what is missing, so it can warn BEFORE printing. Never blocks."""
+    tenant = await _resolve_tenant(payload.employee)
+    missing = find_missing_fields(payload.employee, tenant)
+    return {"complete": not missing, "missing": missing}
 
 
 @router.post("/api/v1/generate-pdf")
 async def create_pdf(payload: PDFRequest):
 
-    try:
-        tenant = await get_tenant_for_company(
-            payload.employee.groupofcompany,
-            met_see=payload.employee.met_see
-        )
-    except Exception as e:
-        raise HTTPException(status_code=404, detail=f"Tenant resolution failed: {str(e)}")
+    tenant = await _resolve_tenant(payload.employee)
 
-    # PVC cards cannot be corrected after printing, so refuse to generate
-    # anything that is incomplete (employee record or company record).
+    # Missing fields do NOT block the PDF. They are reported in the
+    # X-Missing-Fields header so the frontend can warn the operator.
     missing = find_missing_fields(payload.employee, tenant)
-    if missing:
-        raise HTTPException(
-            status_code=422,
-            detail={
-                "message": "Cannot generate ID card: required information is missing.",
-                "missing": missing,
-            },
-        )
 
     control_number = payload.employee.id_control_no or ""
 
@@ -73,6 +77,7 @@ async def create_pdf(payload: PDFRequest):
         headers={
             "Content-Disposition": f"attachment; filename=id-card-{payload.employee.last_name}-{payload.employee.id_number}.pdf",
             "X-Control-Number": control_number,
-            "Access-Control-Expose-Headers": "X-Control-Number"
+            "X-Missing-Fields": "|".join(missing),
+            "Access-Control-Expose-Headers": "X-Control-Number, X-Missing-Fields"
         }
     )

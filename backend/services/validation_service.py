@@ -9,11 +9,11 @@ def _blank(value) -> bool:
 
 def find_missing_fields(employee: EmployeeData, tenant: TenantConfig) -> List[str]:
     """
-    Returns a human-readable list of everything that is required on a printed
-    card but missing from the employee record or the company record.
+    Returns a human-readable list of everything that is normally printed on a
+    card but is missing from the employee record or the company record.
 
-    An empty list means the card is complete and safe to print.
-    Optional on purpose (never blocks): middle initial, suffix, control number.
+    This is used to WARN the operator. It never blocks printing.
+    Optional on purpose (never reported): middle initial, suffix, control number.
     """
     missing: List[str] = []
 

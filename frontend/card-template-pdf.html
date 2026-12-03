@@ -5,36 +5,39 @@
     <title>ID Card</title>
     <link rel="stylesheet" href="css/card.css">
     <style>
+        /* Page size and card size are injected by services/pdf_service.py
+           from CARD_WIDTH_MM / CARD_HEIGHT_MM in routers/pdf.py. */
+
         /* WeasyPrint fixes */
+        html.pdf-mode, html.pdf-mode body {
+            height: auto;
+            margin: 0;
+            padding: 0;
+            display: block;
+        }
+
         #card-front, #card-back {
             display: flex;
             flex-direction: column;
         }
 
-        body {
-            width: 215.9mm;
-            height: 279.4mm;
-            display: flex;
-            flex-direction: row;
-            align-items: flex-start;
-            justify-content: flex-start;
-            gap: 1mm;
-            padding-top: 3mm;
-            padding-left: 3mm;
-            margin: 0;
+        /* Front and back are separate pages */
+        #card-back {
+            break-before: page;
+            page-break-before: always;
         }
 
         #card-front .card-signature {
-            padding-top: 3mm;
+            padding-top: 2mm;
             text-align: center;
         }
         #card-back .signatory-section {
-            padding-top: 14mm;
+            padding-top: 9mm;
             text-align: center;
         }
         #card-back .signature {
             position: absolute;
-            top: -8mm;
+            top: -6.5mm;
             left: 50%;
             transform: translateX(-50%);
             text-align: center;
@@ -42,7 +45,7 @@
             z-index: 1;
         }
         #card-back .signature img {
-            width: 24mm;
+            width: 20mm;
             display: block;
             margin: 0 auto;
             position: static;
@@ -51,7 +54,7 @@
         }
         #card-back .name-block {
             position: relative;
-            min-height: 8mm;
+            min-height: 7mm;
             padding-top: 1mm;
             text-align: center;
             margin-bottom: 0;
@@ -79,23 +82,21 @@
 
     <div id="card-front">
         <div class="card-header">
-            <img src="{{ tenant.assets.header_logo_url }}">
+            {% if tenant.assets.header_logo_url %}<img src="{{ tenant.assets.header_logo_url }}">{% endif %}
         </div>
 
         <div class="card-middle">
             <div class="emp-no-box">
                 <div class="company-logo-box">
-                    <img src="{{ tenant.assets.logo_url }}">
+                    {% if tenant.assets.logo_url %}<img src="{{ tenant.assets.logo_url }}">{% endif %}
                 </div>
                 <p class="emp-value">{{ employee.id_number }}</p>
                 <hr>
                 <span>Employee No.</span>
             </div>
-                <div class="photo-box">
-                    {% if not hide_photo %}
-                    <img src="{{ employee.hr_rec_image or employee.photo_url or 'assets/images/placeholder.png' }}">
-                    {% endif %}
-                </div>
+            <div class="photo-box">
+                {% if employee.hr_rec_image or employee.photo_url %}<img src="{{ employee.hr_rec_image or employee.photo_url }}">{% endif %}
+            </div>
         </div>
 
         <div class="card-info">
@@ -117,15 +118,13 @@
             </div>
         </div>
 
-            <div style="flex: 1;">
-                {% if employee.is_temporary and employee.contract_end_date %}
-                <div style="color: red; font-weight: bold; text-align: center; padding: 2mm 1mm; padding-top: 5mm;">
-                    <p style="font-size: 8pt; margin: 0;">VALID UNTIL {{ employee.contract_end_date }}</p>
-                </div>
-                {% endif %}
+        <div style="flex: 1;">
+            {% if employee.is_temporary and employee.contract_end_date %}
+            <div style="color: red; font-weight: bold; text-align: center; padding: 1mm; padding-top: 3mm;">
+                <p style="font-size: 7pt; margin: 0;">VALID UNTIL {{ employee.contract_end_date }}</p>
             </div>
-
-        <div style="flex: 1;"></div>
+            {% endif %}
+        </div>
 
         <div class="card-signature">
             <hr>
@@ -159,10 +158,10 @@
         </div>
 
         <p class="card-message">
-                This card is non-transferrable and must be surrendered immediately upon separation from service.
-               <br>
-               <br>
-                Any alteration or tampering renders this ID invalid.
+            This card is non-transferrable and must be surrendered immediately upon separation from service.
+            <br>
+            <br>
+            Any alteration or tampering renders this ID invalid.
         </p>
 
         <div style="flex: 1;"></div>
@@ -170,13 +169,12 @@
         <div class="signatory-section">
             <div class="name-block">
                 <div class="signature">
-                    <img src="{{ tenant.signatory.signature_url or 'assets/images/signature.png' }}">
+                    {% if tenant.signatory.signature_url %}<img src="{{ tenant.signatory.signature_url }}">{% endif %}
                 </div>
-                <p class="emp-value">{{ tenant.signatory.name }}</p>
-             <hr>
-            <p class="signatory-title">{{ tenant.signatory.title }}</p>
+                <p class="emp-value">{{ tenant.signatory.name or '&nbsp;' }}</p>
+                <hr>
+                <p class="signatory-title">{{ tenant.signatory.title }}</p>
             </div>
-           
         </div>
 
         <p class="control-number">{{ control_number }}</p>
