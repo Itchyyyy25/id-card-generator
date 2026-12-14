@@ -1,13 +1,20 @@
+/* ═══════════════════════════════════════════════════════════════
+   CARD SIZE: PVC card, portrait — 54 mm x 86 mm
+   Shared by the live preview (card-template.html) and the PDF
+   (card-template-pdf.html). For the PDF, the size is applied from
+   CARD_WIDTH_MM / CARD_HEIGHT_MM in routers/pdf.py.
+   ═══════════════════════════════════════════════════════════════ */
 #card-front, #card-back {
-    width: 64.3mm;
-    height: 102.4mm;
-  position: relative; 
-  overflow: hidden;     
-  box-sizing: border-box; 
-  border: 9px solid #000; 
-  padding: 1mm; 
-  border-style:double;
+    width: 54mm;
+    height: 86mm;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    border: 7px double #000;
+    padding: 1mm;
 }
+
+/* Preview canvas: both cards side by side, centered */
 html, body {
     width: 132.6mm;
     height: 105.4mm;
@@ -15,15 +22,16 @@ html, body {
     margin: 0;
 }
 
+/* PDF canvas: one card per page (see card-template-pdf.html) */
 html.pdf-mode, html.pdf-mode body {
-    width: 215.9mm;
-    height: 279.4mm;
+    width: 54mm;
+    height: auto;
     overflow: visible;
 }
 
 
-#card-front .emp-value,#card-back .emp-value {
-    font-size: 8pt;
+#card-front .emp-value, #card-back .emp-value {
+    font-size: 7pt;
     font-weight: bold;
     text-align: center;
 }
@@ -34,7 +42,7 @@ html.pdf-mode, html.pdf-mode body {
     margin-bottom: 0;
 }
 #card-back .address-section .emp-value {
-    margin-top: 2mm;
+    margin-top: 1.5mm;
 }
 
 #card-front .emp-no-box span {
@@ -44,62 +52,62 @@ html.pdf-mode, html.pdf-mode body {
 
 
 .emergency-name {
-  margin-top : 2mm;
+    margin-top: 1.5mm;
 }
 #card-front p, #card-front span {
-font-size: 7pt;
-margin: 0;
-padding: 0;
-line-height: 1.3;
+    font-size: 6pt;
+    margin: 0;
+    padding: 0;
+    line-height: 1.3;
 }
 #card-back p {
-font-size: 7pt;
-margin: 0;
-padding: 0;
-line-height: 1.3;
+    font-size: 6pt;
+    margin: 0;
+    padding: 0;
+    line-height: 1.3;
 }
 
 body {
     display: flex;
     flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
     gap: 1mm;
     padding: 0;
 }
 #card-back {
-display: flex;
-flex-direction: column; 
+    display: flex;
+    flex-direction: column;
 }
 
 #card-front {
-display: flex;
-flex-direction: column;
+    display: flex;
+    flex-direction: column;
 }
 
 #card-front .card-header {
-  width: 100%;
-  height: 18mm;
-  text-align: center;
-  overflow: hidden;
- 
+    width: 100%;
+    height: 14mm;
+    text-align: center;
+    overflow: hidden;
 }
 
 #card-front .card-middle {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 2mm;
-  padding-top: 8mm;
-  padding-right: 2mm;
-
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 1.5mm;
+    padding-top: 4mm;
+    padding-right: 1.5mm;
 }
 
 #card-front .photo-box {
-  width: 22mm;
-  height: 22mm;
-  border: 0.3mm solid #000;
-  box-sizing: border-box;
-  overflow: hidden;
-  flex-shrink: 0;
+    width: 18.5mm;
+    height: 18.5mm;
+    border: 0.3mm solid #000;
+    box-sizing: border-box;
+    overflow: hidden;
+    flex-shrink: 0;
 }
 
 .photo-box img {
@@ -111,8 +119,8 @@ flex-direction: column;
 
 
 #card-front .emp-no-box {
-  flex: 1;
-  text-align: center;
+    flex: 1;
+    text-align: center;
 }
 #card-front .card-header img {
     width: 100%;
@@ -121,65 +129,61 @@ flex-direction: column;
     object-position: center;
 }
 #card-front .emp-no-box img {
-width: 15mm;
-height: auto;
+    width: 12.5mm;
+    height: auto;
 }
 
 #card-front .company-logo-box {
-  text-align: center;
+    text-align: center;
 }
-#card-front .card-info{
-  margin-top: 2mm;
-  padding-top: 1mm;
-  border-top:0.3mm solid #000;
+#card-front .card-info {
+    margin-top: 1.5mm;
+    padding-top: 1mm;
+    border-top: 0.3mm solid #000;
 }
 
 
 
 
-#card-back .card-message{
-    font-size: 8pt;
+#card-back .card-message {
+    font-size: 6.5pt;
     font-style: italic;
     text-align: center;
-    padding-top:3mm;
-    padding-left: 2mm;
-    padding-right: 2mm;
+    padding-top: 2mm;
+    padding-left: 1.5mm;
+    padding-right: 1.5mm;
 }
 #card-back .signatory-title {
     font-style: italic;
 }
 #card-front .card-signature {
-  margin-top: auto;
-  margin-bottom: 3mm  ;
-  text-align: center; /* pushes to bottom */
+    margin-top: auto;
+    margin-bottom: 2.5mm;
+    text-align: center; /* pushes to bottom */
 }
 
 #card-back .address-section {
-margin-bottom: 2mm;
-
+    margin-bottom: 1.5mm;
 }
 #card-back .emergency-section {
-margin-bottom: 2mm;
+    margin-bottom: 1.5mm;
 }
 #card-back .signatory-section {
-text-align: center;
-margin-top: auto;
-margin-bottom: 3mm;
-
-
+    text-align: center;
+    margin-top: auto;
+    margin-bottom: 2.5mm;
 }
 #card-back .signature img {
-    width: 24mm;
+    width: 20mm;
     position: absolute;
     top: -3mm;
     left: 50%;
     transform: translateX(-50%);
     mix-blend-mode: multiply;
-   
 }
 #card-back .name-block {
     position: relative;
-    padding-top: 8mm;
+    padding-top: 6mm;
     text-align: center;
 }
 
@@ -203,12 +207,12 @@ hr {
 }
 
 
-.text-normal { font-size: 8pt; }
-.text-medium { font-size: 7pt; }
-.text-small  { font-size: 6pt; }
+.text-normal { font-size: 7pt; }
+.text-medium { font-size: 6pt; }
+.text-small  { font-size: 5pt; }
 
 .control-number {
-    font-size: 5pt;
+    font-size: 4.5pt;
     text-align: right;
     color: #555;
     padding-right: 1mm;
@@ -231,9 +235,9 @@ hr {
 
 
 * {
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
 }
 @page {
-  margin: 0; 
+    margin: 0;
 }

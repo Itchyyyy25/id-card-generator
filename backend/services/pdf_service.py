@@ -31,13 +31,20 @@ from weasyprint import HTML, CSS
 async def generate_pdf(
     html_content: str, width_mm: float, height_mm: float, base_url: str
 ) -> bytes:
+    # Page size AND card size both come from width_mm / height_mm
+    # (CARD_WIDTH_MM / CARD_HEIGHT_MM in routers/pdf.py), so there is one source of truth.
+    # !important is required: stylesheets passed here rank below the page's own
+    # CSS (css/card.css) unless marked important.
+    size_css = (
+        f"@page {{ size: {width_mm}mm {height_mm}mm; margin: 0; }} "
+        f"html.pdf-mode, html.pdf-mode body {{ width: {width_mm}mm !important; }} "
+        f"#card-front, #card-back {{ width: {width_mm}mm !important; height: {height_mm}mm !important; }}"
+    )
     loop = asyncio.get_event_loop()
     return await loop.run_in_executor(
         None,
         lambda: HTML(string=html_content, base_url=base_url).write_pdf(
             presentational_hints=True,
-            stylesheets=[
-                CSS(string=f"@page {{ size: {width_mm}mm {height_mm}mm; margin: 0; }}")
-            ],
+            stylesheets=[CSS(string=size_css)],
         ),
     )

@@ -19,32 +19,32 @@ def format_contract_date(date_str: str) -> str:
         return date_str
 
 def normalize_employee(raw: dict) -> EmployeeData:
-    estatus = raw.get("estatus", "")
+    estatus = raw.get("estatus") or ""
     is_temporary = estatus in ["FIXED TERM", "SHORT TERM"]
     contract_end_date = format_contract_date(raw.get("short_term_enddate")) if is_temporary else None
-    middle_name = raw.get("emiddlename", "")
+    middle_name = raw.get("emiddlename") or ""
     middle_initial = middle_name[0] if middle_name else None
     address_line3 = f"{raw.get('ecurtown') or ''} {raw.get('ecurprov') or ''}".strip()
 
     return EmployeeData(
         id_number=str(raw["empidno"]),
-        first_name=raw.get("efirstname", ""),
-        last_name=raw.get("elastname", ""),
+        first_name=raw.get("efirstname") or "",
+        last_name=raw.get("elastname") or "",
         middle_initial=middle_initial,
         suffix=raw.get("eothername") or None,
-        position=raw.get("eposition", ""),
+        position=raw.get("eposition") or "",
         photo_url=None,
         hr_rec_image=raw.get("hr_rec_image") or None,
         is_temporary=is_temporary,
         contract_end_date=contract_end_date,
-        groupofcompany=raw.get("groupofcompany", ""),
+        groupofcompany=raw.get("groupofcompany") or "",
         id_control_no=raw.get("id_control_no") or None,
         address_line1=raw.get("ecurlotno") or "",
         address_line2=raw.get("ecurbrgy") or "",
         address_line3=address_line3,
         emergency_contact=EmergencyContact(
-            name=raw.get("eincasename", ""),
-            number=raw.get("eincasetel", "")
+            name=raw.get("eincasename") or "",
+            number=raw.get("eincasetel") or ""
         ),
         met_see=raw.get("met_see") or None,
     )

@@ -267,14 +267,23 @@
         }
       }
 
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
       function setStatus(type, title, message) {
         statusMsg.className = `notification ${type}`;
         const icons = { info: "ℹ️", success: "✅", error: "❌", warning: "⚠️" };
         statusMsg.innerHTML = `
           <span class="notification-icon">${icons[type]}</span>
           <div class="notification-text">
-            <span class="notification-title">${title}</span>
-            <span class="notification-message">${message}</span>
+            <span class="notification-title">${escapeHtml(title)}</span>
+            <span class="notification-message">${escapeHtml(message)}</span>
           </div>
         `;
       }
@@ -362,11 +371,45 @@
             "*"
           );
 
-          setStatus(
-            "success",
-            `Loaded: ${employeeData.first_name} ${employeeData.last_name}`,
-            "Click Download PDF to generate the ID card."
-          );
+          // Completeness check. This only WARNS; it never blocks printing.
+          const loadedName = `${employeeData.first_name} ${employeeData.last_name}`;
+
+          if (!tenantResponse.ok) {
+            setStatus(
+              "warning",
+              `Loaded: ${loadedName} - Company Record Not Found`,
+              "The company record could not be found, so the ID card cannot be generated for this employee."
+            );
+          } else {
+            let missing = [];
+            try {
+              const checkResponse = await fetch(`${baseUrl}/api/v1/validate-card`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ employee: employeeData }),
+              });
+              if (checkResponse.ok) {
+                const check = await checkResponse.json();
+                missing = Array.isArray(check.missing) ? check.missing : [];
+              }
+            } catch (checkError) {
+              // Warning only. If the check fails, the download still works.
+            }
+
+            if (missing.length) {
+              setStatus(
+                "warning",
+                `Loaded: ${loadedName} - Missing Information`,
+                `Printing with missing fields: ${missing.join(", ")}. These will be blank on the card.`
+              );
+            } else {
+              setStatus(
+                "success",
+                `Loaded: ${loadedName}`,
+                "Click Download PDF to generate the ID card."
+              );
+            }
+          }
 
         } catch (error) {
           resetCard(
@@ -380,110 +423,81 @@
       });
 
       // ── DOWNLOAD PDF ────────────────────────────────────────────
-     btnDownload.addEventListener("click", async function () {
-  if (!currentEmployeeData) {
-    setStatus("warning", "No Employee Loaded", "Please load an employee first.");
-    return;
-  }
+      btnDownload.addEventListener("click", async function () {
+        if (!currentEmployeeData) {
+          setStatus("warning", "No Employee Loaded", "Please load an employee first.");
+          return;
+        }
 
-  // --- Dialog ---
-  const dialog = document.createElement("div");
-  dialog.innerHTML = `
-    <div style="
-        position:fixed; inset:0; background:rgba(0,0,0,0.5);
-        display:flex; align-items:center; justify-content:center; z-index:9999;">
-      <div style="
-          background:#fff; border-radius:8px; padding:24px; width:300px;
-          box-shadow:0 4px 20px rgba(0,0,0,0.3); font-family:sans-serif;">
-        <p style="font-weight:bold; font-size:14px; margin:0 0 8px;">Download PDF</p>
-        <p style="font-size:13px; color:#444; margin:0 0 20px;">Include employee photo?</p>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <button id="dl-with-photo" style="
-              padding:10px; background:#1a6e3c; color:#fff;
-              border:none; border-radius:6px; cursor:pointer; font-size:13px;">
-            With Photo
-          </button>
-          <button id="dl-without-photo" style="
-              padding:10px; background:#f0f0f0; color:#333;
-              border:none; border-radius:6px; cursor:pointer; font-size:13px;">
-            Without Photo (blank box)
-          </button>
-          <button id="dl-cancel" style="
-              padding:8px; background:none; color:#888;
-              border:none; cursor:pointer; font-size:12px;">
-            Cancel
-          </button>
-        </div>
-      </div>
-    </div>
-  `;
-  document.body.appendChild(dialog);
+        const baseUrl =
+          window.location.protocol === "https:"
+            ? "https://api.idcardgen.wms.cmatrixinc.com"
+            : "http://localhost:8000";
 
-  // --- Wait for user choice ---
-  const hidePhoto = await new Promise((resolve) => {
-    document.getElementById("dl-with-photo").addEventListener("click", () => resolve(false));
-    document.getElementById("dl-without-photo").addEventListener("click", () => resolve(true));
-    document.getElementById("dl-cancel").addEventListener("click", () => resolve(null));
-  });
+        setLoading(true, "Generating PDF...");
 
-  document.body.removeChild(dialog);
+        try {
+          const response = await fetch(`${baseUrl}/api/v1/generate-pdf`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ employee: currentEmployeeData }),
+          });
 
-  if (hidePhoto === null) return; // user cancelled
+          if (response.status === 404) {
+            setStatus(
+              "error",
+              "Company Record Not Found",
+              "The company record for this employee could not be found, so the ID cannot be generated."
+            );
+            return;
+          }
 
-  // --- Same fetch logic as before, hide_photo added to body ---
-  const baseUrl =
-    window.location.protocol === "https:"
-      ? "https://api.idcardgen.wms.cmatrixinc.com"
-      : "http://localhost:8000";
+          if (!response.ok) {
+            setStatus(
+              "error",
+              "PDF Generation Failed",
+              "Failed to generate ID card. If this persists, contact your administrator."
+            );
+            return;
+          }
 
-  setLoading(true, "Generating PDF...");
+          const controlNumber = response.headers.get("X-Control-Number");
+          const last4 = controlNumber ? controlNumber.slice(-4) : "0000";
+          const missingHeader = response.headers.get("X-Missing-Fields");
+          const missing = missingHeader ? missingHeader.split("|").filter(Boolean) : [];
+          const filename = `id-card-${currentEmployeeData.last_name}-${currentEmployeeData.id_number}-${last4}.pdf`;
+          const blob = await response.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          a.click();
+          URL.revokeObjectURL(url);
 
-  try {
-    const response = await fetch(`${baseUrl}/api/v1/generate-pdf`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        employee: currentEmployeeData,
-        hide_photo: hidePhoto,
-      }),
-    });
+          if (missing.length) {
+            setStatus(
+              "warning",
+              "ID Card Downloaded - Missing Information",
+              `Printing with missing fields: ${missing.join(", ")}. These are blank on the card.`
+            );
+          } else {
+            setStatus(
+              "success",
+              "ID Card Downloaded",
+              `ID card for ${currentEmployeeData.last_name} downloaded successfully.`
+            );
+          }
 
-    if (!response.ok) {
-      setStatus(
-        "error",
-        "PDF Generation Failed",
-        "Failed to generate ID card. If this persists, contact your administrator."
-      );
-      return;
-    }
-
-    const controlNumber = response.headers.get("X-Control-Number");
-    const last4 = controlNumber ? controlNumber.slice(-4) : "0000";
-    const filename = `id-card-${currentEmployeeData.last_name}-${currentEmployeeData.id_number}-${last4}.pdf`;
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
-
-    setStatus(
-      "success",
-      "ID Card Downloaded",
-      `ID card for ${currentEmployeeData.last_name} downloaded successfully.`
-    );
-
-  } catch (error) {
-    setStatus(
-      "error",
-      "Connection Error",
-      "Cannot reach the server. Please check your connection or contact IT support."
-    );
-  } finally {
-    setLoading(false);
-  }
-});
+        } catch (error) {
+          setStatus(
+            "error",
+            "Connection Error",
+            "Cannot reach the server. Please check your connection or contact IT support."
+          );
+        } finally {
+          setLoading(false);
+        }
+      });
     </script>
   </body>
 </html>
