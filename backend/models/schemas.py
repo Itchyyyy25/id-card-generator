@@ -16,9 +16,11 @@ class EmployeeData(BaseModel):
     position: str
     photo_url: Optional[str] = None
     hr_rec_image: Optional[str] = None
+    signature_url: Optional[str] = None  # employee e-signature (coop layout)
     address_line1: str
     address_line2: str
     address_line3: str
+    contact_number: Optional[str] = None  # employee's own number (coop layout)
     emergency_contact: EmergencyContact
     groupofcompany: Optional[str] = None
     id_control_no: Optional[str] = None
@@ -42,6 +44,7 @@ class TenantConfig(BaseModel):
     display_name: str
     assets: TenantAssets
     signatory: Signatory
+    layout: str = "default"  # "default" | "coop"
 
 # PDF request — frontend only sends employee data now
 class PDFRequest(BaseModel):

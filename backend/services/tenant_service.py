@@ -8,6 +8,17 @@ CONFIG_DIR = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "../config")
 )
 
+COOP_COMPANY_NAME = "MATRIX LABOR SERVICE COOPERATIVE"
+
+def normalize_company_name(name) -> str:
+    return " ".join(str(name or "").split()).casefold()
+
+def resolve_layout(*company_names) -> str:
+    target = normalize_company_name(COOP_COMPANY_NAME)
+    if any(normalize_company_name(n) == target for n in company_names):
+        return "coop"
+    return "default"
+
 def load_local_configs() -> list:
     configs = []
     for filename in os.listdir(CONFIG_DIR):
@@ -41,5 +52,10 @@ async def get_tenant_for_company(company_name: str, met_see: str = None) -> Tena
             name=company_data.get("signatory") or "",
             title="Authorized Signatory",
             signature_url=fix_url(company_data.get("signatory_esig") or "")
+        ),
+        layout=resolve_layout(
+            company_name,
+            company_data.get("company_name_con_x"),
+            company_data.get("company"),
         )
     )

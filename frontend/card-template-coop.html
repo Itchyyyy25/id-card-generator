@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"{% if pdf_mode %} class="pdf-mode"{% endif %}>
+<head>
+<meta charset="UTF-8">
+<title>ID Card - Labor Cooperative</title>
+<style>
+  @font-face { font-family: "CoopCarlito"; font-weight: 400; src: url("assets/fonts/carlito-400.woff2") format("woff2"); }
+  @font-face { font-family: "CoopCarlito"; font-weight: 700; src: url("assets/fonts/carlito-700.woff2") format("woff2"); }
+  @font-face { font-family: "CoopPoppins"; font-weight: 400; src: url("assets/fonts/poppins-400.woff2") format("woff2"); }
+  @font-face { font-family: "CoopPoppins"; font-weight: 600; src: url("assets/fonts/poppins-600.woff2") format("woff2"); }
+  @font-face { font-family: "CoopPoppins"; font-weight: 700; src: url("assets/fonts/poppins-700.woff2") format("woff2"); }
+
+  * { margin: 0; padding: 0; box-sizing: border-box;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* Card: 54 x 86 mm (CR80 portrait), matching CARD_WIDTH_MM / CARD_HEIGHT_MM */
+  body { position: relative; width: 132.6mm; height: 105.4mm; overflow: hidden; color: #000; }
+  .card { position: absolute; top: 0; width: 54mm; height: 86mm; overflow: hidden; }
+  #card-front { left: 11.8mm; font-family: "CoopCarlito", Calibri, Arial, sans-serif; }
+  #card-back  { left: 66.8mm; font-family: "CoopPoppins", Arial, sans-serif; background: #fff; }
+  html:not(.pdf-mode) .card { outline: 0.1mm solid #bbb; }
+
+  /* PDF: one card per page */
+  html.pdf-mode body { height: auto; overflow: visible; }
+  .pdf-mode .card { position: relative; }
+  .pdf-mode #card-front, .pdf-mode #card-back { left: 0; }  /* must outrank the preview offsets */
+  .pdf-mode #card-back { break-before: page; }
+
+  .layer { position: absolute; top: 0; left: 0; width: 54mm; height: 86mm; }
+  .line  { position: absolute; left: 0; width: 100%; text-align: center;
+           white-space: nowrap; line-height: 3.36mm; text-transform: uppercase; }
+
+  /* Front: the border sits exactly over the one drawn in front_bg.png */
+  .photo { position: absolute; left: 10.01mm; top: 26.22mm; width: 33.99mm; height: 33.99mm;
+           border: 0.37mm solid #00B050; border-radius: 5.3mm; overflow: hidden; }
+  .photo img { display: block; width: 33.25mm; height: 33.25mm;
+               object-fit: cover; object-position: center top; }
+  .f-name     { top: 62.38mm; font-weight: 700; }
+  .f-position { top: 66.18mm; }
+  .f-number   { top: 69.94mm; text-transform: none; font-size: 2.4mm; }
+
+  /* Back: bordered grid */
+  .grid { position: absolute; left: 2.94mm; top: 2.77mm; width: 48.67mm; height: 56.9mm;
+          border: 0.25mm solid #000; }
+  .row  { position: relative; border-bottom: 0.25mm solid #000; }
+  .r1 { height: 16.12mm; }
+  .r2 { height: 13.35mm; }
+  .r3 { height: 10.79mm; }
+  .r4 { height: 16.12mm; border-bottom: 0; }
+  .label { position: absolute; left: 1.93mm; font-size: 2.06mm; line-height: 3.36mm; white-space: nowrap; }
+  .emp-sign { position: absolute; left: 15.87mm; top: 3.36mm; width: 16.71mm; height: 8.4mm;
+              object-fit: contain; }
+
+  .disclaimer { position: absolute; left: 2.94mm; top: 60.38mm; font-size: 1.88mm;
+                line-height: 3.28mm; letter-spacing: -0.06mm; white-space: nowrap; }
+  .sign { position: absolute; left: 7mm; top: 65mm; width: 40mm; height: 15mm;
+          object-fit: contain; object-position: center; }
+  .sign-line { position: absolute; left: 2.94mm; top: 75.25mm; width: 47.87mm;
+               border-top: 0.25mm solid #000; }
+  .sig-name  { top: 75mm; font-size: 2.52mm; font-weight: 700; }
+  .sig-title { top: 77.85mm; font-size: 1.97mm; font-weight: 700; }
+</style>
+</head>
+<body>
+
+{#- Shrinks long values so they stay on one line: size = min(base, budget / length) #}
+{%- macro fit(text, base, budget) -%}
+  font-size: {{ [base, budget / ([text|length, 1]|max)]|min|round(2) }}mm
+{%- endmacro %}
+
+{%- set full_name = [
+      employee.first_name,
+      (employee.middle_initial ~ '.') if employee.middle_initial else '',
+      employee.last_name,
+      employee.suffix or ''
+    ]|select|join(' ') %}
+{%- set address_top = [employee.address_line1, employee.address_line2]|select|join(', ') %}
+
+<div class="card" id="card-front">
+  <img class="layer" src="assets/images/coop/front_bg.png">
+  <div class="photo">
+    <img src="{{ employee.hr_rec_image or employee.photo_url or 'assets/images/placeholder.png' }}">
+  </div>
+  <p class="line f-name" style="{{ fit(full_name, 3.07, 100) }}">{{ full_name }}</p>
+  <p class="line f-position" style="{{ fit(employee.position, 2.68, 105) }}">{{ employee.position }}</p>
+  <p class="line f-number">Employee No {{ employee.id_number }}</p>
+</div>
+
+<div class="card" id="card-back">
+  <img class="layer" src="assets/images/coop/back_watermark.png">
+
+  <div class="grid">
+    <div class="row r1">
+      {% if employee.signature_url %}
+      <img class="emp-sign" src="{{ employee.signature_url }}">
+      {% endif %}
+      <p class="line" style="top: 10.67mm; {{ fit(full_name, 2.44, 80.62) }}">{{ full_name }}</p>
+    </div>
+
+    <div class="row r2">
+      <p class="label" style="top: 0.5mm">Address:</p>
+      <p class="line" style="top: 3.7mm; {{ fit(address_top, 2.06, 83.98) }}">{{ address_top }}</p>
+      <p class="line" style="top: 7.73mm; {{ fit(employee.address_line3, 2.06, 83.98) }}">{{ employee.address_line3 }}</p>
+    </div>
+
+    <div class="row r3">
+      <p class="label" style="top: 0.34mm">Contact No/s:</p>
+      <p class="line" style="top: 4.87mm; font-size: 2.14mm">{{ employee.contact_number or '' }}</p>
+    </div>
+
+    <div class="row r4">
+      <p class="label" style="top: 1.26mm; font-weight: 600">In case of emergency please notify:</p>
+      <p class="line" style="top: 6.21mm; {{ fit(employee.emergency_contact.name, 2.06, 71.38) }}">{{ employee.emergency_contact.name }}</p>
+      <p class="line" style="top: 10.16mm; font-size: 2.06mm">{{ employee.emergency_contact.number }}</p>
+    </div>
+  </div>
+
+  <p class="disclaimer">This card is non-transferable and must be surrendered<br>immediately upon separation from service.</p>
+
+  <div class="sign-line"></div>
+  {#- No fallback image: the default signature.png belongs to another signatory #}
+  {% if tenant.signatory.signature_url %}
+  <img class="sign" src="{{ tenant.signatory.signature_url }}">
+  {% endif %}
+  <p class="line sig-name" style="{{ fit(tenant.signatory.name, 2.52, 80) }}">{{ tenant.signatory.name }}</p>
+  <p class="line sig-title">{{ tenant.signatory.title }}</p>
+</div>
+
+</body>
+</html>

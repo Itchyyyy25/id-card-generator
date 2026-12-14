@@ -141,6 +141,40 @@
     <script src="js/state.js"></script>
     <script src="js/renderer.js"></script>
     <script>
+    let coopRequest = 0;
+
+    // Coop employees: overlay the server-rendered card so preview and PDF match.
+    async function showCoopPreview(employee, tenant) {
+        const requestId = ++coopRequest;
+        const oldFrame = document.getElementById('coop-preview');
+        if (oldFrame) oldFrame.remove();
+        if (!tenant || tenant.layout !== 'coop') return;
+
+        const frame = document.createElement('iframe');
+        frame.id = 'coop-preview';
+        frame.setAttribute('sandbox', 'allow-same-origin');
+        frame.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#f0f0f0;z-index:10;';
+        document.body.appendChild(frame);
+
+        const baseUrl = window.location.protocol === 'https:'
+            ? 'https://api.idcardgen.wms.cmatrixinc.com'
+            : 'http://localhost:8000';
+
+        let html;
+        try {
+            const response = await fetch(`${baseUrl}/api/v1/preview-card`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ employee: employee, hide_photo: false })
+            });
+            if (!response.ok) throw new Error(response.status);
+            html = await response.text();
+        } catch (error) {
+            html = '<p style="font-family:sans-serif">Coop card preview failed to load.</p>';
+        }
+        if (requestId === coopRequest) frame.srcdoc = html;
+    }
+
     window.addEventListener('message', function(event) {
         if (event.data && event.data.type === 'UPDATE_EMPLOYEE') {
             appState.employee = event.data.employee;
@@ -148,12 +182,14 @@
                 appState.tenant = event.data.tenant;
             }
             renderCard();
+            showCoopPreview(event.data.employee, event.data.tenant);
         }
         if (event.data && event.data.type === 'RESET_CARD') {
             appState.employee = { ...defaultEmployeeState };
             appState.tenant = { ...defaultTenantState };
             renderCard();
-}
+            showCoopPreview(null, null);
+        }
     });
 </script>
 </body>

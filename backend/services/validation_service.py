@@ -1,5 +1,11 @@
+import os
 from typing import List
 from models.schemas import EmployeeData, TenantConfig
+
+
+COOP_ASSET_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "../../frontend/assets/images/coop")
+)
 
 
 def _blank(value) -> bool:
@@ -41,13 +47,28 @@ def find_missing_fields(employee: EmployeeData, tenant: TenantConfig) -> List[st
         missing.append("Contract end date (needed for temporary ID)")
 
     # ── Company record ───────────────────────────────────────────
-    if _blank(tenant.assets.header_logo_url):
-        missing.append("Company header logo")
-    if _blank(tenant.assets.logo_url):
-        missing.append("Company logo")
-    if _blank(tenant.signatory.name):
-        missing.append("Authorized signatory name")
-    if _blank(tenant.signatory.signature_url):
-        missing.append("Authorized signatory e-signature")
+    if tenant.layout == "coop":
+        # Header, logo and signatory name are fixed on the coop card.
+        if _blank(employee.signature_url):
+            missing.append("Employee signature")
+        if _blank(employee.contact_number):
+            missing.append("Employee contact number")
+        if _blank(tenant.signatory.name):
+            missing.append("Authorized signatory name")
+        if _blank(tenant.signatory.signature_url):
+            missing.append("Authorized signatory e-signature")
+        # WeasyPrint skips a missing image silently, so check the files here.
+        for filename in ("front_bg.png", "back_watermark.png"):
+            if not os.path.isfile(os.path.join(COOP_ASSET_DIR, filename)):
+                missing.append(f"Card image file {filename}")
+    else:
+        if _blank(tenant.assets.header_logo_url):
+            missing.append("Company header logo")
+        if _blank(tenant.assets.logo_url):
+            missing.append("Company logo")
+        if _blank(tenant.signatory.name):
+            missing.append("Authorized signatory name")
+        if _blank(tenant.signatory.signature_url):
+            missing.append("Authorized signatory e-signature")
 
     return missing

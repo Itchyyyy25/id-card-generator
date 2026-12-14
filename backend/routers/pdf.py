@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 from models.schemas import PDFRequest
 from services.pdf_service import generate_pdf
 from services.tenant_service import get_tenant_for_company
@@ -15,6 +15,8 @@ FRONTEND_DIR = os.path.abspath(
 )
 
 jinja_env = Environment(loader=FileSystemLoader(FRONTEND_DIR))
+# The coop template is also shown in the browser preview, so escape employee data.
+coop_env = Environment(loader=FileSystemLoader(FRONTEND_DIR), autoescape=True)
 
 # ── PVC card size (portrait, 54 x 86 mm) ────────────────────────
 # Single source of truth for the PDF. Each card (front, back) is exactly
@@ -31,6 +33,26 @@ async def _resolve_tenant(employee):
         )
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"Tenant resolution failed: {str(e)}")
+
+
+def _render_card(tenant, employee, pdf_mode: bool) -> str:
+    if tenant.layout == "coop":
+        template = coop_env.get_template("card-template-coop.html")
+    else:
+        template = jinja_env.get_template("card-template-pdf.html")
+
+    return template.render(
+        tenant=tenant,
+        employee=employee,
+        control_number=employee.id_control_no or "",
+        pdf_mode=pdf_mode,
+    )
+
+
+@router.post("/api/v1/preview-card", response_class=HTMLResponse)
+async def preview_card(payload: PDFRequest):
+    tenant = await _resolve_tenant(payload.employee)
+    return HTMLResponse(_render_card(tenant, payload.employee, pdf_mode=False))
 
 
 @router.post("/api/v1/validate-card")
@@ -52,12 +74,7 @@ async def create_pdf(payload: PDFRequest):
 
     control_number = payload.employee.id_control_no or ""
 
-    template = jinja_env.get_template("card-template-pdf.html")
-    html_content = template.render(
-        tenant=tenant,
-        employee=payload.employee,
-        control_number=control_number,
-    )
+    html_content = _render_card(tenant, payload.employee, pdf_mode=True)
 
     base_url = f"file:///{FRONTEND_DIR.replace(os.sep, '/')}/"
 
